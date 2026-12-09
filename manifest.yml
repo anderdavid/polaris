@@ -1,0 +1,32 @@
+modules:
+  global:ui:
+    - key: polaris-global-ui
+      resource: main
+      render: native
+      resolver:
+        function: resolver
+      title: Polaris
+      icon: resource:icons;icon.svg
+  function:
+    - key: resolver
+      handler: index.handler
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+  - key: frame
+    path: src/frame/build
+    tunnel:
+      port: 3000
+  - key: icons
+    path: icons
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  compatibility:
+    confluence:
+      required: false
+    jira:
+      required: true
+  id: ari:cloud:ecosystem::app/f9615cdf-9bcc-4646-ae12-ff576e5a32db
