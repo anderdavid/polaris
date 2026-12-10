@@ -1,6 +1,10 @@
 import React, { useEffect } from "react";
 import { view } from "@forge/bridge";
 import Background from "./components/Background";
+import { StarIcon } from "./components/startIcon";
+import { FaFileUpload } from "react-icons/fa";
+import { GrDocumentPdf } from "react-icons/gr";
+
 import "./app.css";
 
 const App = () => {
@@ -11,10 +15,10 @@ const App = () => {
   return (
     <>
       <Background>
-        <div className="icon-container">+</div>
+        <div className="icon-container">{<StarIcon />}</div>
         <div className="title-container">
-          <h1>POLARIS</h1>
-          <h3>From Vision to Execution</h3>
+          <h1 className="title">POLARIS</h1>
+          <h3 className="subtitle">From Vision to Execution</h3>
         </div>
         <div className="description">
           <p>
@@ -25,7 +29,11 @@ const App = () => {
           </p>
         </div>
         <div className="button-container">
-          <button>Upload Requeriments PDF</button>
+          <div className="button">
+            <FaFileUpload style={{ fontSize: "32px", color: "white" }} />
+            <p>Upload Requeriments in</p>
+            <GrDocumentPdf style={{ fontSize: "32px", color: "red" }} />
+          </div>
         </div>
       </Background>
     </>

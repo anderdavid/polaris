@@ -1,7 +1,13 @@
+@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@100;200;300;400;500;600;700;800;900&display=swap");
+
 body {
   margin: 0;
   padding: 0;
   overflow: hidden;
+  font-family: "Montserrat", sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
 }
 
 .background {
@@ -178,7 +184,6 @@ body {
   height: 100%;
 }
 
-/* Montaña del fondo */
 .mountain1 {
   background: linear-gradient(180deg, #17152e 0%, #090b20 100%);
 
@@ -229,4 +234,94 @@ body {
     100% 100%,
     0% 100%
   );
+}
+
+.starIcon {
+  width: 100px;
+  height: 100px;
+  filter: blur(1px);
+  z-index: 20;
+}
+
+.icon-container {
+  margin-top: 45px;
+  display: flex;
+  justify-content: center;
+}
+.title-container {
+  margin-top: 15px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  z-index: 20;
+
+  .title {
+    margin: unset;
+
+    font-size: 60px;
+    line-height: 60px;
+    font-weight: 700;
+    color: white;
+    z-index: 20;
+  }
+  .subtitle {
+    margin: unset;
+    font-size: 22px;
+    line-height: 22px;
+    font-weight: 400;
+    font-style: italic;
+    color: rgb(43, 179, 183);
+    z-index: 20;
+  }
+}
+
+.description {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+
+  p {
+    width: 50%;
+    color: #bbb;
+    line-height: 28px;
+    font-size: 18px;
+    z-index: 20;
+  }
+}
+.button-container {
+  margin-top: 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+
+  .button {
+    z-index: 20;
+    color: white;
+    font-weight: 700;
+    background-color: rgb(253 152 145);
+    border-radius: 8px;
+    padding: 10px 20px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: row;
+    gap: 4px;
+    justify-items: center;
+    align-items: center;
+
+    &:hover {
+      /*  background-color: rgb(249, 246, 247); */
+      opacity: 0.8;
+    }
+  }
+
+  span {
+    line-height: 14px;
+    font-weight: 14px;
+    color: salmon;
+    font-weight: 400;
+  }
 }
