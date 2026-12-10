@@ -1,5 +1,6 @@
 .lt-container {
   padding: 30px 30px 30px 50px;
+  transition: margin-left 1s ease-out;
 }
 
 .lt-header {

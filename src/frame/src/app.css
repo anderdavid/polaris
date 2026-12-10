@@ -326,3 +326,8 @@ body {
     font-weight: 400;
   }
 }
+
+.hm-container {
+  transition: margin-left 1s ease-out;
+  position: absolute;
+}

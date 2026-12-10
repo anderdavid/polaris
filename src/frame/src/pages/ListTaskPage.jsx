@@ -9,7 +9,7 @@ import { FaFileUpload } from "react-icons/fa";
 
 import "./listTaskPage.css";
 
-export const ListTaskPage = () => {
+export const ListTaskPage = ({ currently }) => {
   const listTasks = [
     "Analize projects requeriments and define scope",
     "Design the system architecture",
@@ -19,7 +19,13 @@ export const ListTaskPage = () => {
   ];
   return (
     <>
-      <div className="lt-container">
+      <div
+        className="lt-container"
+        style={{
+          marginLeft: `${currently ? "0" : "100%"}`,
+          zIndex: "2000",
+        }}
+      >
         <div className="lt-header">
           <div className="lt-icon-container">
             <StarIcon />
@@ -42,7 +48,7 @@ export const ListTaskPage = () => {
 
           <Button
             icon={<FaPlus style={{ fontSize: "18px", color: "white" }} />}
-            title={"Create newTask"}
+            title={"Create New Task"}
           />
         </div>
         <div className="table-container">
