@@ -1,0 +1,118 @@
+.lt-container {
+  padding: 30px 30px 30px 50px;
+}
+
+.lt-header {
+  display: flex;
+  flex-direction: row;
+  justify-content: start;
+  gap: 20px;
+}
+
+.lt-container-title {
+  margin-top: 15px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+
+  h1 {
+    margin: unset;
+    font-size: 40px;
+    line-height: 40px;
+    font-weight: 700;
+    color: white;
+  }
+  h3 {
+    margin: unset;
+    font-size: 18px;
+    line-height: 18px;
+    font-weight: 400;
+    font-style: italic;
+    color: rgb(43, 179, 183);
+  }
+}
+
+.lt-subheader {
+  margin-top: 30px;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.lt-subtitle {
+  display: flex;
+  flex-direction: row;
+  justify-content: start;
+  gap: 12px;
+
+  .lt-taskicon-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+}
+
+.lt-container-subtitle {
+  margin-top: 18px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  justify-items: center;
+  gap: 3px;
+
+  h1 {
+    margin: unset;
+    font-size: 24px;
+    line-height: 24px;
+    font-weight: 700;
+    color: white;
+  }
+  h3 {
+    margin: unset;
+    font-size: 14px;
+    line-height: 14px;
+    font-weight: 400;
+    color: #bbb;
+  }
+}
+
+.table-container {
+  margin-top: 10px;
+  table {
+    margin-top: 25px;
+    width: 100%;
+    border: solid 3px rgb(70, 23, 109, 0.8);
+    border-radius: 10px;
+    border-spacing: 0;
+    z-index: 400;
+    th,
+    td {
+      color: white;
+      border-bottom: solid 2px rgb(70, 23, 109, 0.8);
+      padding: 5px 30px;
+    }
+    th {
+      text-align: left;
+      background-color: rgba(20, 22, 128, 0.4);
+      color: #2abcc2;
+      border-spacing: 0;
+      padding: 8px 30px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+  }
+
+  .lt-buttons-container {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    justify-content: space-around;
+  }
+}
+
+.lt-submitButtonContainer {
+  margin-top: 30px;
+}

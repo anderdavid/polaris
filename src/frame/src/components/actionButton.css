@@ -1,0 +1,19 @@
+.ab-btn-container {
+  background-color: transparent;
+  padding: 8px 15px;
+  border-radius: 15px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  span {
+    font-size: 18px;
+    line-height: 18px;
+    font-weight: 600;
+  }
+
+  &:hover {
+    opacity: 0.8;
+  }
+}
