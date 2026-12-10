@@ -30,3 +30,7 @@ app:
     jira:
       required: true
   id: ari:cloud:ecosystem::app/f9615cdf-9bcc-4646-ae12-ff576e5a32db
+permissions:
+  content:
+    styles:
+      - "unsafe-inline"

@@ -1,32 +1,23 @@
 import React, { useState, useEffect } from "react";
-import ForgeReconciler, {
-  Frame
-} from "@forge/react";
+import ForgeReconciler, { Frame } from "@forge/react";
 import {
   Global,
   Sidebar,
   LinkMenuItem,
   ExpandableMenuItem,
-  Main
+  Main,
 } from "@forge/react/global";
-import { invoke } from '@forge/bridge';
+import { invoke } from "@forge/bridge";
 
 const App = () => {
   const [data, setData] = useState(null);
 
   useEffect(() => {
-    invoke('getText', { example: 'my-invoke-variable' }).then(setData);
+    invoke("getText", { example: "my-invoke-variable" }).then(setData);
   }, []);
 
   return (
     <Global>
-      <Sidebar>
-        <LinkMenuItem label="Home" href="home" />
-        <ExpandableMenuItem label="Expand menu">
-          <LinkMenuItem label="Link Menu 1" href="expand/link-menu-1" />
-          <LinkMenuItem label="Link Menu 2" href="expand/link-menu-2" />
-        </ExpandableMenuItem>
-      </Sidebar>
       <Main>
         <Frame resource="frame" height="100%" />
       </Main>
@@ -37,5 +28,5 @@ const App = () => {
 ForgeReconciler.render(
   <React.StrictMode>
     <App />
-  </React.StrictMode>
+  </React.StrictMode>,
 );
