@@ -11,7 +11,7 @@ const App = () => {
     view.theme.enable();
   }, []);
 
-  const [currently, setCurrently] = useState(1);
+  const [currently, setCurrently] = useState(2);
 
   const homeHandleClick = () => {
     setCurrently(2);

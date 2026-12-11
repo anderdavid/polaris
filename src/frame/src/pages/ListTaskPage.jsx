@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { StarIcon } from "../components/startIcon";
 import { Button } from "../components/Button";
 import { ActionButton } from "../components/ActionButton";
+import { AddTaskModal } from "../components/AddTaskModal";
 import { FaClipboardList } from "react-icons/fa";
 import { FaPlus } from "react-icons/fa6";
 import { MdOutlineEdit } from "react-icons/md";
@@ -17,6 +19,7 @@ export const ListTaskPage = ({ currently }) => {
     "Run test and validate functionality",
     "Prepare deployment  and release notes",
   ];
+  const [isTaskModal, setIsTaskModal] = useState(false);
   return (
     <>
       <div
@@ -49,6 +52,10 @@ export const ListTaskPage = ({ currently }) => {
           <Button
             icon={<FaPlus style={{ fontSize: "18px", color: "white" }} />}
             title={"Create New Task"}
+            onClick={() => {
+              setIsTaskModal(true);
+              /* alert("open modal"); */
+            }}
           />
         </div>
         <div className="table-container">
@@ -100,6 +107,12 @@ export const ListTaskPage = ({ currently }) => {
           />
         </div>
       </div>
+      <AddTaskModal
+        open={isTaskModal}
+        onClose={() => {
+          setIsTaskModal(false);
+        }}
+      />
     </>
   );
 };

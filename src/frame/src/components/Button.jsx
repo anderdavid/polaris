@@ -1,6 +1,6 @@
 import "./button.css";
 
-export const Button = ({ icon, title, background }) => {
+export const Button = ({ icon, title, background, onClick }) => {
   return (
     <>
       <div
@@ -8,6 +8,7 @@ export const Button = ({ icon, title, background }) => {
         style={{
           background: `${background ? background : ""}`,
         }}
+        onClick={onClick}
       >
         {icon}
         <span>{title}</span>

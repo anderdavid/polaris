@@ -1,0 +1,84 @@
+.at-modalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgb(20 19 19 / 70%);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+.at-container {
+  min-width: 35%;
+  min-height: 32%;
+  background-color: #021438;
+  border-radius: 15px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  display: flex;
+  z-index: 1500;
+  flex-direction: column;
+  border: solid 1px #2196f3;
+  padding: 20px 20px 5px 20px;
+}
+
+.at-header {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+.ad-title-container {
+  display: flex;
+  flex-direction: row;
+  justify-content: start;
+  align-items: center;
+  gap: 8px;
+
+  h2 {
+    font-size: 22px;
+    line-height: 22px;
+    font-weight: 600;
+    color: #fff;
+  }
+}
+
+.at-form {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  p {
+    margin: unset;
+    font-size: 16px;
+    line-height: 16px;
+    color: #fff;
+    font-weight: 500;
+    span {
+      color: red;
+    }
+  }
+  textarea {
+    background: transparent;
+    border: solid 2px rgb(21 40 115);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 14px;
+    font-weight: 400px;
+    color: #fff;
+  }
+}
+
+.at-buttonsContainer {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: row;
+  justify-content: end;
+  align-items: center;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  gap: 10px;
+}

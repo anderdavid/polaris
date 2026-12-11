@@ -1,0 +1,19 @@
+.bs-button-container {
+  background-color: rgb(13, 13, 211);
+  width: 100px;
+  height: 20px;
+  padding: 5px 10px;
+  border-radius: 12px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  border: solid 2px #e5e3f4;
+  cursor: pointer;
+
+  span {
+    font-size: 13px;
+    line-height: 13px;
+    font-weight: 400;
+  }
+}
