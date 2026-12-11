@@ -26,33 +26,36 @@ const App = () => {
     console.log("currently", currently);
     if (currently === 2) {
       setTimeout(() => {
-        let mCurrently = currently + 1;
-        /* if (mCurrently === 5) {
-          mCurrently = 0;
-        } */
-        setCurrently(mCurrently);
-      }, 1000);
+        setCurrently(3);
+      }, 3000);
+    }
+    if (currently === 4) {
+      setTimeout(() => {
+        setCurrently(5);
+      }, 3000);
     }
   }, [currently]);
 
   return (
     <>
       <Background>
-        <HomePage currently={currently === 1} onClick={homeHandleClick} />
+        <HomePage currently={currently} onClick={homeHandleClick} />
         <LoadingPage
-          currently={currently === 2}
+          currently={currently}
+          index={2}
           msg={"Analyzing requirements..."}
           onClick={loadingHandleClick}
         />
         <ListTaskPage
-          currently={currently === 3}
+          currently={currently}
           createProject={() => {
             setCurrently(4);
           }}
         />
         <LoadingPage
-          currently={currently === 4}
-          msg={"Building application..."}
+          index={4}
+          currently={currently}
+          msg={"Building project..."}
           onClick={loadingHandleClick}
         />
       </Background>

@@ -2,13 +2,13 @@ import { RovoIcon } from "@atlaskit/logo/rovo/icon";
 
 import "./loadingPage.css";
 
-export const LoadingPage = ({ currently, msg, onClick }) => {
+export const LoadingPage = ({ currently, msg, index, onClick }) => {
   return (
     <>
       <div
         className="lo-container"
         style={{
-          marginLeft: `${currently ? "0" : "100%"}`,
+          marginLeft: `${currently === index ? "0" : currently > index ? "-100%" : "100%"}`,
           zIndex: "2100",
         }}
       >
@@ -17,7 +17,7 @@ export const LoadingPage = ({ currently, msg, onClick }) => {
         </div>
 
         <h1 className="lo-msg">{msg}</h1>
-        {/* <button onClick={onClick}>ir a lista</button> */}
+        {/*  <button onClick={onClick}>ir a lista</button> */}
       </div>
     </>
   );

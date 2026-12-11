@@ -49,8 +49,7 @@ export const ListTaskPage = ({ currently, createProject }) => {
       <div
         className="lt-container"
         style={{
-          marginLeft: `${currently ? "0" : "100%"}`,
-          zIndex: "2000",
+          marginLeft: `${currently === 3 ? "0" : currently > 3 ? "-100%" : "100%"}`,
         }}
       >
         {/*    <p style={{ color: "brown" }}>{udpdatedTask}</p> */}

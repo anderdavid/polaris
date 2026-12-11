@@ -12,7 +12,7 @@ export const HomePage = ({ currently, onClick, left }) => {
         style={{
           width: "100%",
           height: "100%",
-          marginLeft: `${currently === true ? 0 : "-100%"}`,
+          marginLeft: `${currently === 1 ? 0 : "-100%"}`,
         }}
       >
         <div className="icon-container">{<StarIcon />}</div>
