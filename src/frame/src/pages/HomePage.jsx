@@ -5,7 +5,6 @@ import { GrDocumentPdf } from "react-icons/gr";
 import "../app.css";
 
 export const HomePage = ({ currently, onClick }) => {
-  /* const [currently, setCurrently] = useState(true); */
   return (
     <>
       <div

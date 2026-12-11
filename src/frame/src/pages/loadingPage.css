@@ -1,0 +1,43 @@
+.lo-container {
+  position: absolute;
+  display: flex;
+  flex-direction: row;
+  height: 100%;
+  width: 100%;
+  gap: 15px;
+  justify-content: center;
+  align-items: center;
+  .lo-msg {
+    font-size: 44px;
+    line-height: 44px;
+    font-weight: 700;
+    color: white;
+  }
+}
+
+.rovo-icon {
+  width: 50px;
+  height: 50px;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  animation-name: rotateIcon;
+  animation-duration: 0.5s;
+  animation-iteration-count: infinite;
+}
+
+@keyframes rotateIcon {
+  0% {
+    transform: rotate(90deg);
+  }
+  25% {
+    transform: rotate(180deg);
+  }
+  75% {
+    transform: rotate(270deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
