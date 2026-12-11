@@ -12,7 +12,7 @@ import { IoMdClose } from "react-icons/io";
 
 import "./listTaskPage.css";
 
-export const ListTaskPage = ({ currently }) => {
+export const ListTaskPage = ({ currently, createProject }) => {
   const listTasks = [
     "Analize projects requeriments and define scope",
     "Design the system architecture",
@@ -86,14 +86,21 @@ export const ListTaskPage = ({ currently }) => {
           <table>
             <thead>
               <th width={"10%"}>#</th>
-              <th width={"70%"}>Description</th>
-              <th width={"20%"}>Actions</th>
+              <th width={"65%"}>Description</th>
+              <th
+                width={"30%"}
+                style={{
+                  paddingLeft: "120px",
+                }}
+              >
+                Actions
+              </th>
             </thead>
             <tbody>
               {tasks.map((task, i) => (
                 <>
                   <tr>
-                    <td>{i}</td>
+                    <td>{i + 1}</td>
                     <td>
                       {i !== isEdit ? (
                         <>{task}</>
@@ -167,6 +174,7 @@ export const ListTaskPage = ({ currently }) => {
             icon={<FaFileUpload style={{ fontSize: "18px", color: "white" }} />}
             title={"Create Project"}
             background={"green"}
+            onClick={createProject}
           />
         </div>
       </div>

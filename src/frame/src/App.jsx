@@ -12,7 +12,7 @@ const App = () => {
     view.theme.enable();
   }, []);
 
-  const [currently, setCurrently] = useState(3);
+  const [currently, setCurrently] = useState(1);
 
   const homeHandleClick = () => {
     setCurrently(2);
@@ -21,6 +21,19 @@ const App = () => {
   const loadingHandleClick = () => {
     setCurrently(3);
   };
+
+  useEffect(() => {
+    console.log("currently", currently);
+    if (currently === 2) {
+      setTimeout(() => {
+        let mCurrently = currently + 1;
+        /* if (mCurrently === 5) {
+          mCurrently = 0;
+        } */
+        setCurrently(mCurrently);
+      }, 1000);
+    }
+  }, [currently]);
 
   return (
     <>
@@ -31,7 +44,12 @@ const App = () => {
           msg={"Analyzing requirements..."}
           onClick={loadingHandleClick}
         />
-        <ListTaskPage currently={currently === 3} />
+        <ListTaskPage
+          currently={currently === 3}
+          createProject={() => {
+            setCurrently(4);
+          }}
+        />
         <LoadingPage
           currently={currently === 4}
           msg={"Building application..."}

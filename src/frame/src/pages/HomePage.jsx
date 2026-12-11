@@ -4,7 +4,7 @@ import { FaFileUpload } from "react-icons/fa";
 import { GrDocumentPdf } from "react-icons/gr";
 import "../app.css";
 
-export const HomePage = ({ currently, onClick }) => {
+export const HomePage = ({ currently, onClick, left }) => {
   return (
     <>
       <div
