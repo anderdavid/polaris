@@ -8,6 +8,7 @@ import { FaPlus } from "react-icons/fa6";
 import { MdOutlineEdit } from "react-icons/md";
 import { RiDeleteBinLine } from "react-icons/ri";
 import { FaFileUpload } from "react-icons/fa";
+import { IoMdClose } from "react-icons/io";
 
 import "./listTaskPage.css";
 
@@ -20,6 +21,29 @@ export const ListTaskPage = ({ currently }) => {
     "Prepare deployment  and release notes",
   ];
   const [isTaskModal, setIsTaskModal] = useState(false);
+  const [tasks, setTasks] = useState(listTasks);
+  const [isEdit, setIsEdit] = useState(null);
+  const [udpdatedTask, setUpdatedTask] = useState("");
+
+  const addTask = (newTask) => {
+    let mTasks = tasks.slice();
+    /*  mTasks.push(newTask); */
+    mTasks.splice(0, 0, newTask);
+    setTasks(mTasks);
+  };
+
+  const removeTask = (index) => {
+    let mTasks = tasks.slice();
+    mTasks.splice(index, 1);
+    setTasks(mTasks);
+  };
+
+  const updateTask = (newTask, index) => {
+    let mTasks = tasks.slice();
+    mTasks.splice(index, 1);
+    mTasks.splice(index, 0, newTask);
+    setTasks(mTasks);
+  };
   return (
     <>
       <div
@@ -29,6 +53,7 @@ export const ListTaskPage = ({ currently }) => {
           zIndex: "2000",
         }}
       >
+        {/*    <p style={{ color: "brown" }}>{udpdatedTask}</p> */}
         <div className="lt-header">
           <div className="lt-icon-container">
             <StarIcon />
@@ -54,7 +79,6 @@ export const ListTaskPage = ({ currently }) => {
             title={"Create New Task"}
             onClick={() => {
               setIsTaskModal(true);
-              /* alert("open modal"); */
             }}
           />
         </div>
@@ -66,21 +90,57 @@ export const ListTaskPage = ({ currently }) => {
               <th width={"20%"}>Actions</th>
             </thead>
             <tbody>
-              {listTasks.map((index, i) => (
+              {tasks.map((task, i) => (
                 <>
                   <tr>
                     <td>{i}</td>
-                    <td>{index}</td>
+                    <td>
+                      {i !== isEdit ? (
+                        <>{task}</>
+                      ) : (
+                        <>
+                          <div className="lt-edit-container">
+                            <input
+                              type="text"
+                              placeholder={task}
+                              onChange={(ev) => {
+                                setUpdatedTask(ev.target.value);
+                              }}
+                            />
+                            <div className="lt-close-container">
+                              <IoMdClose
+                                style={{
+                                  color: "white",
+                                  fontSize: "18px",
+                                  cursor: "pointer",
+                                }}
+                                onClick={() => {
+                                  setIsEdit(null);
+                                }}
+                              />
+                            </div>
+                          </div>
+                        </>
+                      )}
+                    </td>
                     <td>
                       <div className="lt-buttons-container">
                         <ActionButton
-                          title={"Edit"}
+                          title={i !== isEdit ? "Edit" : "Update"}
                           icon={
                             <MdOutlineEdit
                               style={{ fontSize: "18px", color: "blue" }}
                             />
                           }
                           color={"blue"}
+                          onClick={() => {
+                            if (i === isEdit) {
+                              updateTask(udpdatedTask, i);
+                              setIsEdit(null);
+                              return;
+                            }
+                            setIsEdit(i);
+                          }}
                         />
                         <ActionButton
                           title={"Delete"}
@@ -90,6 +150,9 @@ export const ListTaskPage = ({ currently }) => {
                             />
                           }
                           color={"red"}
+                          onClick={() => {
+                            removeTask(i);
+                          }}
                         />
                       </div>
                     </td>
@@ -110,6 +173,10 @@ export const ListTaskPage = ({ currently }) => {
       <AddTaskModal
         open={isTaskModal}
         onClose={() => {
+          setIsTaskModal(false);
+        }}
+        onCreate={(task) => {
+          addTask(task);
           setIsTaskModal(false);
         }}
       />

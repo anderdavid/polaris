@@ -1,11 +1,15 @@
+import { useState } from "react";
 import { IoMdClose } from "react-icons/io";
 import { FaClipboardList } from "react-icons/fa";
 import { ButtonSmall } from "./ButtonSmall";
 import { FaPlus } from "react-icons/fa6";
 import "./addTask.css";
 
-export const AddTaskModal = ({ open, onClose }) => {
+export const AddTaskModal = ({ open, onClose, onCreate }) => {
+  const [newTask, setNewTask] = useState("");
+
   if (!open) return null;
+
   return (
     <div className="at-modalOverlay">
       <div className="at-container">
@@ -26,7 +30,13 @@ export const AddTaskModal = ({ open, onClose }) => {
           <p>
             Description <span>*</span>
           </p>
-          <textarea type="textarea" placeholder="Enter task description" />
+          <textarea
+            type="textarea"
+            placeholder="Enter task description"
+            onChange={(ev) => {
+              setNewTask(ev.target.value);
+            }}
+          />
         </div>
         <div className="at-buttonsContainer">
           <ButtonSmall
@@ -40,6 +50,7 @@ export const AddTaskModal = ({ open, onClose }) => {
             title={"Create Task"}
             color={"#fff"}
             background={"rgb(13, 13, 211)"}
+            onClick={() => onCreate(newTask)}
           />
         </div>
       </div>

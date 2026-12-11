@@ -117,3 +117,29 @@
 .lt-submitButtonContainer {
   margin-top: 30px;
 }
+
+.lt-edit-container {
+  display: flex;
+  flex-direction: row;
+  justify-content: start;
+  align-items: center;
+
+  .lt-close-container {
+    width: 32px;
+    height: 32px;
+    background-color: #7f3cbd;
+    border-bottom-right-radius: 3px;
+    border-top-right-radius: 3px;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+  }
+
+  input {
+    height: 30px;
+    width: 100%;
+    padding-left: 30px;
+    border: 0;
+  }
+}
