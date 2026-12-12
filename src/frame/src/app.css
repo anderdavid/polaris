@@ -313,18 +313,22 @@ body {
     justify-items: center;
     align-items: center;
 
+    input {
+      display: none;
+    }
+
     &:hover {
       /*  background-color: rgb(249, 246, 247); */
       opacity: 0.8;
     }
   }
 
-  span {
+  /* span {
     line-height: 14px;
     font-weight: 14px;
     color: salmon;
     font-weight: 400;
-  }
+  } */
 }
 
 .hm-container {

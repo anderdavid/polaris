@@ -2,9 +2,39 @@ import { useState } from "react";
 import { StarIcon } from "../components/startIcon";
 import { FaFileUpload } from "react-icons/fa";
 import { GrDocumentPdf } from "react-icons/gr";
+import * as pdfjs from "pdfjs-dist";
 import "../app.css";
 
-export const HomePage = ({ currently, onClick, left }) => {
+pdfjs.GlobalWorkerOptions.workerSrc = new URL(
+  "pdfjs-dist/build/pdf.worker.min.mjs",
+  import.meta.url,
+).toString();
+
+export const HomePage = ({ currently, onUpload }) => {
+  //const [texto, setTexto] = useState("");
+
+  const onFile = async (e) => {
+    const buf = await e.target.files[0].arrayBuffer();
+    const title = await e.target.files[0].name;
+    const pdf = await pdfjs.getDocument({ data: buf }).promise;
+
+    let raw = "";
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i);
+      const content = await page.getTextContent();
+      raw +=
+        `\n--- Página ${i} ---\n` + content.items.map((t) => t.str).join(" ");
+    }
+    //setTexto(await formatTexto(raw));
+    onUpload(title, await formatTexto(raw));
+  };
+
+  const formatTexto = (payload) => {
+    return payload
+      .replace(/[ \t]+/g, " ")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+  };
   return (
     <>
       <div
@@ -29,16 +59,12 @@ export const HomePage = ({ currently, onClick, left }) => {
           </p>
         </div>
         <div className="button-container">
-          <div
-            className="button"
-            onClick={() => {
-              onClick();
-            }}
-          >
+          <label htmlFor="file-upload" className="button" onChange={onFile}>
+            <input id="file-upload" type="file" accept=".pdf" />
             <FaFileUpload style={{ fontSize: "32px", color: "white" }} />
             <p>Upload Requeriments in</p>
             <GrDocumentPdf style={{ fontSize: "32px", color: "red" }} />
-          </div>
+          </label>
         </div>
       </div>
     </>
