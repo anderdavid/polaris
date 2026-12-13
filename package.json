@@ -19,6 +19,7 @@
     "@forge/bridge": "7.5.0-next.7",
     "@forge/react": "12.6.1-next.2",
     "@forge/resolver": "2.0.2",
+    "@google/genai": "^3.9.0",
     "react": "^18.2.0"
   }
 }

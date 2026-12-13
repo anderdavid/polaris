@@ -11,8 +11,6 @@ pdfjs.GlobalWorkerOptions.workerSrc = new URL(
 ).toString();
 
 export const HomePage = ({ currently, onUpload }) => {
-  //const [texto, setTexto] = useState("");
-
   const onFile = async (e) => {
     const buf = await e.target.files[0].arrayBuffer();
     const title = await e.target.files[0].name;
@@ -25,7 +23,7 @@ export const HomePage = ({ currently, onUpload }) => {
       raw +=
         `\n--- Página ${i} ---\n` + content.items.map((t) => t.str).join(" ");
     }
-    //setTexto(await formatTexto(raw));
+
     onUpload(title, await formatTexto(raw));
   };
 

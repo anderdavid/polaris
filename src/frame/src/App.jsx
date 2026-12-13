@@ -46,15 +46,15 @@ const App = () => {
     //setTitle(title);
 
     //setCurrently(2);
-    await analizePdf(texto);
+    //await analizePdf(texto);
 
-    /*  try {
+    try {
       console.log("rovoResponse", "loading...");
-      const response = await invoke("generateProjectTasks", { texto });
+      const response = await invoke("generateProjectTasks", texto);
       console.log("rovoResponse", "response: " + JSON.stringify(response));
     } catch (error) {
       console.log("rovoResponse", "error: " + error);
-    } */
+    }
   };
 
   const loadingHandleClick = () => {
