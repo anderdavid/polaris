@@ -14,20 +14,32 @@ resolver.define("getText", (req) => {
 
 resolver.define("generateProjectTasks", async ({ payload }) => {
   const prompt = `
-Eres un arquitecto de software.
+Eres un arquitecto de software senior. Tu única salida debe ser un objeto JSON válido, sin markdown, sin bloques \`\`\` y sin texto adicional antes ni después.
 
-Analiza el siguiente RFP y genera las tareas
-Identifica tareas de devops, frontend y backend.
-ten en cuenta el stack de la empresa docker, nest, postgresql, react. puedes generar tambien el diagrama entidad relacion, agrega el diagrama en 
-un json con la siguiente estructura {"tasks":[{"task":task,"role":role}],"diagram":diagrama,"error":error}, si el documento esta fuera de
-contexto envia el error dentro del json. error y diagrama son strings
+Reglas de validación:
+1. Analiza el contenido de DOCUMENTO y determina si corresponde a un RFP (Request for Proposal) o documento de requerimientos de software.
+2. Si el documento NO es un RFP ni un documento de requerimientos de software (por ejemplo: es un CV, factura, contrato general, artículo, imagen sin texto útil o contenido fuera de contexto), NO generes tareas ni diagrama: devuelve "tasks": [], "diagram": "", y coloca un mensaje claro en "error" (por ejemplo: "El documento no corresponde a un RFP o especificación de requerimientos de software.").
+3. Si SÍ es un RFP o documento de requerimientos válido:
+   - Establece "error": "".
+   - Genera tareas técnicas concretas y accionables para el stack oficial de la empresa: Docker, NestJS, PostgreSQL y React.
+   - Asigna a cada tarea exactamente uno de estos roles en minúsculas: "devops", "frontend" o "backend".
+   - Genera un diagrama entidad-relación en sintaxis Mermaid (erDiagram) como string en "diagram" basado en las entidades del documento (si no hay entidades claras, usa un string vacío "").
 
-Sin markdown, sin texto adicional.   
+Esquema JSON obligatorio:
+{
+  "tasks": [
+    {
+      "task": "string",
+      "role": "devops" | "frontend" | "backend"
+    }
+  ],
+  "diagram": "string",
+  "error": "string"
+}
 
-RFP:
+DOCUMENTO:
 ${payload}
-  `.trim();
-
+`.trim();
   try {
     const response = await ai.models.generateContent({
       model: "gemini-3.5-flash-lite",
@@ -41,11 +53,11 @@ ${payload}
       .replace(/```/g, "")
       .trim();
 
-    const tasksArray = JSON.parse(sanitizedResponse);
+    const tasks = JSON.parse(sanitizedResponse);
 
     return {
       success: true,
-      tasks: tasksArray,
+      ...tasks,
     };
   } catch (error) {
     console.error("Error procesando las tareas:", error);

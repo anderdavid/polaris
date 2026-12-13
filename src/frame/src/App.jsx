@@ -13,7 +13,12 @@ const App = () => {
   }, []);
 
   const [currently, setCurrently] = useState(1);
+  const [tasks, setTasks] = useState([]);
   const [title, setTitle] = useState("");
+
+  useEffect(() => {
+    console.log("tasks", tasks);
+  }, [tasks]);
 
   const analizePdf = async (textoPdf) => {
     if (textoPdf === null || textoPdf === "") {
@@ -42,18 +47,39 @@ const App = () => {
     }
   };
 
+  const handleError = (error) => {
+    const mError = error ? error : "Error desconocido";
+    alert(`No se pudo analizar pdf ${mError}`);
+    setCurrently(1);
+  };
+
   const homeHandleClick = async (title, texto) => {
     //setTitle(title);
-
-    //setCurrently(2);
-    //await analizePdf(texto);
+    setCurrently(2);
 
     try {
-      console.log("rovoResponse", "loading...");
+      console.log("agentResponse", "loading...");
       const response = await invoke("generateProjectTasks", texto);
-      console.log("rovoResponse", "response: " + JSON.stringify(response));
+      console.log("agentResponse", "response: " + JSON.stringify(response));
+
+      if (response.error) {
+        handleError(response.error);
+        return;
+      }
+      if (!response.success) {
+        handleError(response.error || "Ocurrió un error inesperado");
+        return;
+      }
+
+      if (!response.tasks?.length) {
+        handleError("No se pudieron generar tareas");
+        return;
+      }
+      setTasks(response.tasks);
+      setCurrently(3);
     } catch (error) {
-      console.log("rovoResponse", "error: " + error);
+      handleError(error);
+      console.log("agentResponse", "error: " + error);
     }
   };
 
@@ -61,7 +87,7 @@ const App = () => {
     setCurrently(3);
   };
 
-  useEffect(() => {
+  /*  useEffect(() => {
     console.log("currently", currently);
     if (currently === 2) {
       setTimeout(() => {
@@ -73,7 +99,7 @@ const App = () => {
         setCurrently(5);
       }, 3000);
     }
-  }, [currently]);
+  }, [currently]); */
 
   return (
     <>
@@ -87,6 +113,7 @@ const App = () => {
         />
         <ListTaskPage
           currently={currently}
+          listTasks={tasks}
           createProject={() => {
             setCurrently(4);
           }}

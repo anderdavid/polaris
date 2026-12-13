@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { StarIcon } from "../components/startIcon";
 import { Button } from "../components/Button";
 import { ActionButton } from "../components/ActionButton";
@@ -12,22 +12,19 @@ import { IoMdClose } from "react-icons/io";
 
 import "./listTaskPage.css";
 
-export const ListTaskPage = ({ currently, createProject }) => {
-  const listTasks = [
-    "Analize projects requeriments and define scope",
-    "Design the system architecture",
-    "Implement autentication module",
-    "Run test and validate functionality",
-    "Prepare deployment  and release notes",
-  ];
+export const ListTaskPage = ({ currently, createProject, listTasks }) => {
   const [isTaskModal, setIsTaskModal] = useState(false);
-  const [tasks, setTasks] = useState(listTasks);
+  const [tasks, setTasks] = useState([]);
   const [isEdit, setIsEdit] = useState(null);
   const [udpdatedTask, setUpdatedTask] = useState("");
 
+  useEffect(() => {
+    console.log("listTasks", tasks);
+    setTasks(listTasks);
+  }, [listTasks]);
+
   const addTask = (newTask) => {
     let mTasks = tasks.slice();
-    /*  mTasks.push(newTask); */
     mTasks.splice(0, 0, newTask);
     setTasks(mTasks);
   };
@@ -52,7 +49,6 @@ export const ListTaskPage = ({ currently, createProject }) => {
           marginLeft: `${currently === 3 ? "0" : currently > 3 ? "-100%" : "100%"}`,
         }}
       >
-        {/*    <p style={{ color: "brown" }}>{udpdatedTask}</p> */}
         <div className="lt-header">
           <div className="lt-icon-container">
             <StarIcon />
@@ -96,19 +92,19 @@ export const ListTaskPage = ({ currently, createProject }) => {
               </th>
             </thead>
             <tbody>
-              {tasks.map((task, i) => (
+              {tasks.map((item, i) => (
                 <>
                   <tr>
                     <td>{i + 1}</td>
                     <td>
                       {i !== isEdit ? (
-                        <>{task}</>
+                        <>{item.task}</>
                       ) : (
                         <>
                           <div className="lt-edit-container">
                             <input
                               type="text"
-                              placeholder={task}
+                              placeholder={item.task}
                               onChange={(ev) => {
                                 setUpdatedTask(ev.target.value);
                               }}
