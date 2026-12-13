@@ -22,7 +22,14 @@ Reglas de validación:
 3. Si SÍ es un RFP o documento de requerimientos válido:
    - Establece "error": "".
    - Genera tareas técnicas concretas y accionables para el stack oficial de la empresa: Docker, NestJS, PostgreSQL y React.
+   - Para tareas de backend especifica una tarea por CRUD ej. modulo de productos, categorias, ciudades
+   - Para tareas de frontend crea una tarea por pagina, tambien crea tareas de creacion de componentes ej. navbar sidebar
+   - En backend no olvides tareas de validacion, midlewares
+   - En frontend no olvides tareas de adaptacion responsive
    - Asigna a cada tarea exactamente uno de estos roles en minúsculas: "devops", "frontend" o "backend".
+   - Genera minimo 20 tareas
+   - Agrega tareas propias de la logica de negocio
+   - Tampoco olvides pruebas unitarias
    - Genera un diagrama entidad-relación en sintaxis Mermaid (erDiagram) como string en "diagram" basado en las entidades del documento (si no hay entidades claras, usa un string vacío "").
 
 Esquema JSON obligatorio:
