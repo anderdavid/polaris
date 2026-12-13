@@ -30,6 +30,7 @@ Reglas de validación:
    - Genera minimo 20 tareas
    - Agrega tareas propias de la logica de negocio
    - Tampoco olvides pruebas unitarias
+   - Entregame las tareas en ingles
    - Genera un diagrama entidad-relación en sintaxis Mermaid (erDiagram) como string en "diagram" basado en las entidades del documento (si no hay entidades claras, usa un string vacío "").
 
 Esquema JSON obligatorio:
