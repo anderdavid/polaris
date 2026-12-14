@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { RoleSelector } from "./RoleSelector";
 import { IoMdClose } from "react-icons/io";
 import { FaClipboardList } from "react-icons/fa";
 import { ButtonSmall } from "./ButtonSmall";
@@ -7,6 +8,7 @@ import "./addTask.css";
 
 export const AddTaskModal = ({ open, onClose, onCreate }) => {
   const [newTask, setNewTask] = useState("");
+  const [role, setRole] = useState("frontend");
 
   if (!open) return null;
 
@@ -38,6 +40,14 @@ export const AddTaskModal = ({ open, onClose, onCreate }) => {
             }}
           />
         </div>
+        <div className="at-form">
+          <RoleSelector
+            role={role}
+            setRole={(role) => {
+              setRole(role);
+            }}
+          />
+        </div>
         <div className="at-buttonsContainer">
           <ButtonSmall
             title={"Cancel"}
@@ -50,7 +60,7 @@ export const AddTaskModal = ({ open, onClose, onCreate }) => {
             title={"Create Task"}
             color={"#fff"}
             background={"rgb(13, 13, 211)"}
-            onClick={() => onCreate(newTask)}
+            onClick={() => onCreate(newTask, role)}
           />
         </div>
       </div>

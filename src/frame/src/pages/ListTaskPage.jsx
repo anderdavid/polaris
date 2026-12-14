@@ -3,6 +3,7 @@ import { StarIcon } from "../components/startIcon";
 import { Button } from "../components/Button";
 import { ActionButton } from "../components/ActionButton";
 import { AddTaskModal } from "../components/AddTaskModal";
+import { RoleSelector } from "../components/RoleSelector";
 import { FaClipboardList } from "react-icons/fa";
 import { FaPlus } from "react-icons/fa6";
 import { MdAirlineSeatLegroomNormal, MdOutlineEdit } from "react-icons/md";
@@ -17,15 +18,16 @@ export const ListTaskPage = ({ currently, createProject, listTasks }) => {
   const [tasks, setTasks] = useState([]);
   const [isEdit, setIsEdit] = useState(null);
   const [udpdatedTask, setUpdatedTask] = useState("");
+  const [updatedRole, setUpdatedRole] = useState("frontend");
 
   useEffect(() => {
     console.log("listTasks", tasks);
     setTasks(listTasks);
   }, [listTasks]);
 
-  const addTask = (newTask) => {
+  const addTask = (newTask, role) => {
     let mTasks = tasks.slice();
-    mTasks.splice(0, 0, newTask);
+    mTasks.splice(0, 0, { task: newTask, role });
     setTasks(mTasks);
   };
 
@@ -35,10 +37,10 @@ export const ListTaskPage = ({ currently, createProject, listTasks }) => {
     setTasks(mTasks);
   };
 
-  const updateTask = (newTask, index) => {
+  const updateTask = (newTask, role, index) => {
     let mTasks = tasks.slice();
     mTasks.splice(index, 1);
-    mTasks.splice(index, 0, newTask);
+    mTasks.splice(index, 0, { task: newTask, role });
     setTasks(mTasks);
   };
   return (
@@ -108,10 +110,18 @@ export const ListTaskPage = ({ currently, createProject, listTasks }) => {
                             <input
                               type="text"
                               placeholder={item.task}
+                              value={udpdatedTask}
                               onChange={(ev) => {
                                 setUpdatedTask(ev.target.value);
                               }}
                             />
+                            <RoleSelector
+                              role={updatedRole}
+                              setRole={(role) => {
+                                setUpdatedRole(role);
+                              }}
+                            />
+
                             <div className="lt-close-container">
                               <IoMdClose
                                 style={{
@@ -153,11 +163,13 @@ export const ListTaskPage = ({ currently, createProject, listTasks }) => {
                           color={"blue"}
                           onClick={() => {
                             if (i === isEdit) {
-                              updateTask(udpdatedTask, i);
+                              updateTask(udpdatedTask, updatedRole, i);
                               setIsEdit(null);
                               return;
                             }
                             setIsEdit(i);
+                            setUpdatedTask(item.task);
+                            setUpdatedRole(item.role);
                           }}
                         />
                         <ActionButton
@@ -194,8 +206,8 @@ export const ListTaskPage = ({ currently, createProject, listTasks }) => {
         onClose={() => {
           setIsTaskModal(false);
         }}
-        onCreate={(task) => {
-          addTask(task);
+        onCreate={(task, role) => {
+          addTask(task, role);
           setIsTaskModal(false);
         }}
       />

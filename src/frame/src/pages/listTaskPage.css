@@ -147,7 +147,10 @@
   flex-direction: row;
   justify-content: start;
   align-items: center;
-
+  gap: 10px;
+  background: #7f3cbd;
+  padding: 1px 10px;
+  border-radius: 5px;
   .lt-close-container {
     width: 32px;
     height: 32px;
@@ -164,6 +167,7 @@
     height: 30px;
     width: 100%;
     padding-left: 30px;
+    padding-right: 20px;
     border: 0;
   }
 }
