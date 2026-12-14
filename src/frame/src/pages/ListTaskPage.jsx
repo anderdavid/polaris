@@ -5,7 +5,7 @@ import { ActionButton } from "../components/ActionButton";
 import { AddTaskModal } from "../components/AddTaskModal";
 import { FaClipboardList } from "react-icons/fa";
 import { FaPlus } from "react-icons/fa6";
-import { MdOutlineEdit } from "react-icons/md";
+import { MdAirlineSeatLegroomNormal, MdOutlineEdit } from "react-icons/md";
 import { RiDeleteBinLine } from "react-icons/ri";
 import { FaFileUpload } from "react-icons/fa";
 import { IoMdClose } from "react-icons/io";
@@ -81,9 +81,12 @@ export const ListTaskPage = ({ currently, createProject, listTasks }) => {
           <table>
             <thead>
               <th width={"10%"}>#</th>
-              <th width={"65%"}>Description</th>
+              <th width={"64%"}>Description</th>
+              <th width={"13%"} style={{ paddingLeft: "40px" }}>
+                Role
+              </th>
               <th
-                width={"30%"}
+                width={"13%"}
                 style={{
                   paddingLeft: "120px",
                 }}
@@ -124,6 +127,19 @@ export const ListTaskPage = ({ currently, createProject, listTasks }) => {
                           </div>
                         </>
                       )}
+                    </td>
+                    <td>
+                      <div
+                        style={{
+                          display: "flex",
+                          background: `${item.role === "devops" ? "#154c71" : item.role === "backend" ? "#b41749" : "#1a7557"}`,
+                          width: "fit-content",
+                          padding: "4px 10px",
+                          borderRadius: "10px",
+                        }}
+                      >
+                        {item.role}
+                      </div>
                     </td>
                     <td>
                       <div className="lt-buttons-container">
