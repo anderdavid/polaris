@@ -32,16 +32,18 @@ app:
   id: ari:cloud:ecosystem::app/f9615cdf-9bcc-4646-ae12-ff576e5a32db
 permissions:
   scopes:
+    - write:confluence-space
     - read:jira-work
     - write:jira-work
     - manage:jira-project
     - read:jira-user
     - read:confluence-space.summary
+    - write:space:confluence
     - write:confluence-content
   content:
     styles:
-      - "unsafe-inline"
+      - unsafe-inline
   external:
     fetch:
       backend:
-        - https://generativelanguage.googleapis.com
+        - address: https://generativelanguage.googleapis.com

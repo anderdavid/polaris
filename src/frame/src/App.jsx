@@ -7,6 +7,8 @@ import { LoadingPage } from "./pages/LoadingPage";
 
 import "./app.css";
 
+const KEY = "CD0C";
+
 const App = () => {
   useEffect(() => {
     view.theme.enable();
@@ -16,14 +18,48 @@ const App = () => {
   const [tasks, setTasks] = useState([]);
   const [title, setTitle] = useState("");
   const [diagram, setDiagram] = useState("");
+  const [linkConfluence, setLinkConfluence] = useState("");
 
   useEffect(() => {
     console.log("tasks", tasks);
   }, [tasks]);
 
+  const createConfluenceSpace = async () => {
+    const payload = {
+      key: KEY,
+      name: "Plataforma de Servicios Técnicos",
+      type: "global",
+      description: {
+        plain: {
+          value: "Espacio creado mediante Forge App",
+          representation: "plain",
+        },
+      },
+    };
+
+    const response = await requestConfluence("/wiki/rest/api/space", {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    });
+
+    if (response.status === 200 || response.status === 201) {
+      const spaceData = await response.json();
+      console.log("Espacio creado con éxito:", spaceData);
+      return spaceData;
+    } else {
+      const errorText = await response.text();
+      console.error(`Error (${response.status}):`, errorText);
+      throw new Error(errorText);
+    }
+  };
+
   const createTasksAndDiagram = async (tasks = [], diagram = "") => {
-    const projectKey = "CD0C";
-    const confluenceSpaceKey = "CD0C";
+    const projectKey = KEY;
+    const confluenceSpaceKey = KEY;
     const projectName = `${title.replace("", "_")}`;
 
     console.log("task", tasks);
@@ -144,6 +180,7 @@ const App = () => {
   return (
     <>
       <Background>
+        <p style={{ color: "white" }}>{linkConfluence}</p>
         <HomePage currently={currently} onUpload={homeHandleClick} />
         <LoadingPage
           currently={currently}
@@ -154,8 +191,19 @@ const App = () => {
         <ListTaskPage
           currently={currently}
           listTasks={tasks}
-          createProject={() => {
-            createTasksAndDiagram(tasks, diagram);
+          createProject={async () => {
+            //createTasksAndDiagram(tasks, diagram);
+            try {
+              setCurrently(4);
+              const reponseCretateConfluence = await createConfluenceSpace();
+              if (reponseCretateConfluence._links) {
+                setLinkConfluence(reponseCretateConfluence._links.self);
+              }
+              setCurrently(5);
+            } catch (error) {
+              alert(error);
+              console.log("error", error);
+            }
           }}
         />
         <LoadingPage
