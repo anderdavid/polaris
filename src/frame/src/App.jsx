@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { view, invoke, rovo } from "@forge/bridge";
+import { view, invoke, rovo, requestConfluence } from "@forge/bridge";
 import Background from "./components/Background";
 import { HomePage } from "./pages/HomePage";
 import { ListTaskPage } from "./pages/ListTaskPage";
@@ -20,6 +20,58 @@ const App = () => {
   useEffect(() => {
     console.log("tasks", tasks);
   }, [tasks]);
+
+  const createTasksAndDiagram = async (tasks = [], diagram = "") => {
+    const projectKey = "CD0C";
+    const confluenceSpaceKey = "CD0C";
+    const projectName = `${title.replace("", "_")}`;
+
+    console.log("task", tasks);
+
+    const cleanTasks = tasks
+      .map((item) => {
+        return `${item.task} (${item.role})`;
+      })
+      .map((t) => String(t).trim().replace(/\s+/g, " "))
+      .filter(Boolean);
+
+    //console.log("cleanTasks", cleanTasks);
+
+    const taskList = cleanTasks
+      .map((t, i) => {
+        return `${i + 1}. ${t}`;
+      })
+      .join("\n");
+    //console.log("taskList", taskList);
+
+    const prompt = [
+      `Actúa como el orquestador de aprovisionamiento del proyecto y ejecuta estas acciones:`,
+      ``,
+      `1. CONFIGURACIÓN DEL PROYECTO Y TAREAS EN JIRA:`,
+      `- Asegúrate de que el proyecto con clave "${projectKey}" (${projectName}) esté configurado como proyecto de software tipo SCRUM (con su Scrum Board y Backlog habilitados).`,
+      `- Crea ${cleanTasks.length} tareas (tipo "Task" o "Historia") en el Backlog del proyecto "${projectKey}".`,
+      `- Usa el texto de cada línea como resumen (summary).`,
+      `- El texto entre paréntesis indica el área (devops, backend, frontend, ui/ux) ponlo como label`,
+      `Lista de tareas para el Backlog:`,
+      taskList,
+      ``,
+      `2. MODELO ENTIDAD-RELACIÓN EN CONFLUENCE:`,
+      `- En el espacio "${confluenceSpaceKey}", crea una página titulada "Modelo Entidad-Relación - ${projectKey}".`,
+      `- Inserta y renderiza el siguiente diagrama (en formato PlantUML / Mermaid):`,
+      ``,
+      diagram,
+      ``,
+      `Por favor, confirma una vez creado el proyecto Scrum con sus tareas y publicada la página en Confluence.`,
+    ].join("\n");
+
+    console.log("prompt", prompt);
+    /*  await rovo.open({
+      type: "forge",
+      agentName: "task create",
+      agentKey: "task create",
+      prompt,
+    }); */
+  };
 
   const analizePdf = async (textoPdf) => {
     if (textoPdf === null || textoPdf === "") {
@@ -89,59 +141,6 @@ const App = () => {
     setCurrently(3);
   };
 
-  const createTasksAndDiagramWithRovo = async ({
-    tasks = [],
-    diagram = "",
-  }) => {
-    console.log("createTasksAndDiagramWithRovo");
-    const projectKey = `${title.replace("", "_")}`;
-    const confluenceSpaceKey = `${title.replace("", "_")}`;
-
-    const cleanTasks = tasks
-      .map((t) => String(t).trim().replace(/\s+/g, " "))
-      .filter(Boolean);
-
-    if (cleanTasks.length === 0 && !diagram) return;
-
-    const taskList = cleanTasks.map((t, i) => `${i + 1}. ${t}`).join("\n");
-
-    const prompt = [
-      `Actúa como el orquestador de aprovisionamiento del proyecto y ejecuta estas acciones:`,
-      ``,
-      `1. CONFIGURACIÓN DEL PROYECTO Y TAREAS EN JIRA:`,
-      `- Asegúrate de que el proyecto con clave "${projectKey}" (${projectName}) esté configurado como proyecto de software tipo SCRUM (con su Scrum Board y Backlog habilitados).`,
-      `- Crea ${cleanTasks.length} tareas (tipo "Task" o "Historia") en el Backlog del proyecto "${projectKey}".`,
-      `- Usa el texto de cada línea como resumen (summary).`,
-      `- Asigna el valor indicado en el campo "role" de cada tarea (${validTasks
-        .map((t) => t.role)
-        .filter(Boolean)
-        .join(", ")}) como etiqueta (label) de la tarea en Jira.`,
-      ``,
-      `Lista de tareas para el Backlog:`,
-      taskList,
-      ``,
-      `2. MODELO ENTIDAD-RELACIÓN EN CONFLUENCE:`,
-      `- En el espacio "${confluenceSpaceKey}", crea una página titulada "Modelo Entidad-Relación - ${projectKey}".`,
-      `- Inserta y renderiza el siguiente diagrama (en formato PlantUML / Mermaid):`,
-      ``,
-      diagram,
-      ``,
-      `Por favor, confirma una vez creado el proyecto Scrum con sus tareas y publicada la página en Confluence.`,
-    ].join("\n");
-
-    const prompt1 = "saludame";
-
-    try {
-      await rovo.open({
-        agentKey: "creador-tareas",
-        prompt: prompt1,
-        query: prompt1,
-      });
-    } catch (err) {
-      console.error("Error abriendo el agente Rovo:", err);
-    }
-  };
-
   return (
     <>
       <Background>
@@ -156,7 +155,7 @@ const App = () => {
           currently={currently}
           listTasks={tasks}
           createProject={() => {
-            createTasksAndDiagramWithRovo(tasks, diagram);
+            createTasksAndDiagram(tasks, diagram);
           }}
         />
         <LoadingPage
