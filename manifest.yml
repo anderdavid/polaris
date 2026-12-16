@@ -35,7 +35,10 @@ permissions:
     - write:confluence-space
     - read:jira-work
     - write:jira-work
+    - manage:jira-configuration
     - manage:jira-project
+    - read:project:jira
+    - read:board-scope:jira-software
     - read:jira-user
     - read:confluence-space.summary
     - write:space:confluence

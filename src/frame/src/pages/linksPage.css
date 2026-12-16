@@ -1,0 +1,25 @@
+.lp-container {
+  position: absolute;
+  width: 90%;
+  height: 100vh;
+  padding: 30px 30px 30px 50px;
+  transition: margin-left 1s ease-out;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  .links-container {
+    align-items: center;
+    gap: 25px;
+    display: flex;
+    flex-direction: column;
+    justify-content: start;
+    align-items: start;
+    width: fit-content;
+  }
+
+  a {
+    color: white;
+  }
+}

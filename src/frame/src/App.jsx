@@ -1,13 +1,23 @@
 import { useEffect, useState } from "react";
-import { view, invoke, rovo, requestConfluence } from "@forge/bridge";
+import {
+  view,
+  invoke,
+  rovo,
+  requestConfluence,
+  requestJira,
+} from "@forge/bridge";
 import Background from "./components/Background";
 import { HomePage } from "./pages/HomePage";
 import { ListTaskPage } from "./pages/ListTaskPage";
 import { LoadingPage } from "./pages/LoadingPage";
+import { LinksPage } from "./pages/LInksPage";
 
 import "./app.css";
 
 const KEY = "CD0C";
+
+const context = await view.getContext();
+const userAccountId = context.accountId;
 
 const App = () => {
   useEffect(() => {
@@ -18,16 +28,80 @@ const App = () => {
   const [tasks, setTasks] = useState([]);
   const [title, setTitle] = useState("");
   const [diagram, setDiagram] = useState("");
-  const [linkConfluence, setLinkConfluence] = useState("");
+  const [linkConfluence, setLinkConfluence] = useState("confluenceLink");
+  const [jiraLink, setJiraLink] = useState("jiralink");
 
   useEffect(() => {
     console.log("tasks", tasks);
   }, [tasks]);
 
+  const getProjectBoardId = async (projectKey) => {
+    const response = await requestJira(
+      `/rest/agile/1.0/board?projectKeyOrId=${projectKey}`,
+      {
+        headers: {
+          Accept: "application/json",
+        },
+      },
+    );
+
+    if (response.ok) {
+      const data = await response.json();
+      if (data.values && data.values.length > 0) {
+        const boardId = data.values[0].id;
+        return boardId;
+      }
+    }
+    return null;
+  };
+
+  const createJiraProject = async () => {
+    const KEY = "CD0C";
+
+    const payload = {
+      key: KEY,
+      name: title,
+      projectTypeKey: "software",
+      projectTemplateKey:
+        "com.pyxis.greenhopper.jira:gh-simplified-scrum-classic",
+      leadAccountId: userAccountId,
+      assigneeType: "UNASSIGNED",
+      description: "Proyecto Scrum creado mediante Forge App",
+    };
+
+    const response = await requestJira("/rest/api/3/project", {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    });
+
+    if (response.status === 200 || response.status === 201) {
+      const projectData = await response.json();
+      console.log("Proyecto Jira creado con éxito:", projectData);
+
+      const projectUrl = `/jira/software/c/projects/${projectData.key}/boards`;
+
+      return {
+        ...projectData,
+        link: projectUrl,
+      };
+    } else {
+      const errorText = await response.text();
+      console.error(
+        `Error al crear proyecto Jira (${response.status}):`,
+        errorText,
+      );
+      throw new Error(errorText);
+    }
+  };
+
   const createConfluenceSpace = async () => {
     const payload = {
       key: KEY,
-      name: "Plataforma de Servicios Técnicos",
+      name: title,
       type: "global",
       description: {
         plain: {
@@ -180,7 +254,6 @@ const App = () => {
   return (
     <>
       <Background>
-        <p style={{ color: "white" }}>{linkConfluence}</p>
         <HomePage currently={currently} onUpload={homeHandleClick} />
         <LoadingPage
           currently={currently}
@@ -196,8 +269,18 @@ const App = () => {
             try {
               setCurrently(4);
               const reponseCretateConfluence = await createConfluenceSpace();
+
               if (reponseCretateConfluence._links) {
-                setLinkConfluence(reponseCretateConfluence._links.self);
+                const spaceFullUrl = `${reponseCretateConfluence._links.base}${reponseCretateConfluence._links.webui}`;
+                setLinkConfluence(spaceFullUrl);
+              }
+              const responseCreateJira = await createJiraProject();
+              console.log("responseCreateJira", responseCreateJira);
+              const boardId = await getProjectBoardId(KEY);
+              console.log("boardId", boardId);
+              if (responseCreateJira && boardId) {
+                const jiraFullUrl = `https://one-atlas-ejun.atlassian.net/jira/software/c/projects/${responseCreateJira.key}/boards/${boardId}/backlog`;
+                setJiraLink(jiraFullUrl);
               }
               setCurrently(5);
             } catch (error) {
@@ -210,7 +293,12 @@ const App = () => {
           index={4}
           currently={currently}
           msg={"Building project..."}
-          onClick={loadingHandleClick}
+        />
+        <LinksPage
+          index={5}
+          currently={currently}
+          linkConfluence={linkConfluence}
+          jiraLink={jiraLink}
         />
       </Background>
     </>
