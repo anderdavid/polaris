@@ -133,7 +133,7 @@ const App = () => {
 
   const createTasksAndDiagram = async (tasks = [], diagram = "") => {
     const projectKey = KEY;
-    const confluenceSpaceKey = KEY;
+    // const confluenceSpaceKey = KEY;
     const projectName = `${title.replace("", "_")}`;
 
     console.log("task", tasks);
@@ -154,7 +154,7 @@ const App = () => {
       .join("\n");
     //console.log("taskList", taskList);
 
-    const prompt = [
+    /*    const prompt = [
       `Actúa como el orquestador de aprovisionamiento del proyecto y ejecuta estas acciones:`,
       ``,
       `1. CONFIGURACIÓN DEL PROYECTO Y TAREAS EN JIRA:`,
@@ -172,15 +172,40 @@ const App = () => {
       diagram,
       ``,
       `Por favor, confirma una vez creado el proyecto Scrum con sus tareas y publicada la página en Confluence.`,
+    ].join("\n"); */
+
+    const prompt = [
+      `Ejecuta inmediatamente las siguientes acciones de aprovisionamiento en Jira y Confluence:`,
+      ``,
+      `1. CONFIGURACIÓN Y TAREAS EN JIRA:`,
+      `- Proyecto: "${projectKey}" (${projectName}).`,
+      `- Asegúrate de que el proyecto sea tipo SCRUM con Backlog activo.`,
+      `- Crea ${cleanTasks.length} tareas (tipo "Task" o "Historia") en el Backlog de "${projectKey}".`,
+      `- Usa cada línea como resumen (summary) y el texto entre paréntesis como label:`,
+      taskList,
+      ``,
+      `2. PÁGINA EN CONFLUENCE:`,
+      `- Proyecto: "${projectKey}" (${projectName}).`,
+      `- Usa la herramienta de creación de páginas de Confluence para crear una página en el espacio con clave "${projectKey}".`,
+      `- Título exacto de la página: "Modelo Entidad-Relación - ${projectKey}".`,
+      `- Contenido de la página: Inserta EXCLUSIVAMENTE el siguiente diagrama utilizando un bloque de macro Mermaid (\`\`\`mermaid) para que Confluence lo renderice como esquema visual:`,
+      ``,
+      `\`\`\`mermaid`,
+      diagram,
+      `\`\`\``,
+      ``,
+      `- No incluyas tablas de requerimientos, resúmenes ni listas de tareas en esta página de Confluence. Solo el diagrama.`,
+      ``,
+      `Confirma la creación de las tareas en Jira y genera la página en Confluence.`,
     ].join("\n");
 
     console.log("prompt", prompt);
-    /*  await rovo.open({
+    await rovo.open({
       type: "forge",
       agentName: "task create",
       agentKey: "task create",
       prompt,
-    }); */
+    });
   };
 
   const analizePdf = async (textoPdf) => {
@@ -207,6 +232,31 @@ const App = () => {
       console.log("rovoResponse", rovoResponse);
     } catch (error) {
       console.error("Error abriendo el agente Rovo");
+    }
+  };
+
+  const createProjects = async () => {
+    try {
+      setCurrently(4);
+      const reponseCretateConfluence = await createConfluenceSpace();
+
+      if (reponseCretateConfluence._links) {
+        const spaceFullUrl = `${reponseCretateConfluence._links.base}${reponseCretateConfluence._links.webui}`;
+        setLinkConfluence(spaceFullUrl);
+      }
+      const responseCreateJira = await createJiraProject();
+      console.log("responseCreateJira", responseCreateJira);
+      const boardId = await getProjectBoardId(KEY);
+      console.log("boardId", boardId);
+      if (responseCreateJira && boardId) {
+        const jiraFullUrl = `https://one-atlas-ejun.atlassian.net/jira/software/c/projects/${responseCreateJira.key}/boards/${boardId}/backlog`;
+        setJiraLink(jiraFullUrl);
+      }
+      await createTasksAndDiagram(tasks, diagram);
+      setCurrently(5);
+    } catch (error) {
+      alert(error);
+      console.log("error", error);
     }
   };
 
@@ -264,30 +314,7 @@ const App = () => {
         <ListTaskPage
           currently={currently}
           listTasks={tasks}
-          createProject={async () => {
-            //createTasksAndDiagram(tasks, diagram);
-            try {
-              setCurrently(4);
-              const reponseCretateConfluence = await createConfluenceSpace();
-
-              if (reponseCretateConfluence._links) {
-                const spaceFullUrl = `${reponseCretateConfluence._links.base}${reponseCretateConfluence._links.webui}`;
-                setLinkConfluence(spaceFullUrl);
-              }
-              const responseCreateJira = await createJiraProject();
-              console.log("responseCreateJira", responseCreateJira);
-              const boardId = await getProjectBoardId(KEY);
-              console.log("boardId", boardId);
-              if (responseCreateJira && boardId) {
-                const jiraFullUrl = `https://one-atlas-ejun.atlassian.net/jira/software/c/projects/${responseCreateJira.key}/boards/${boardId}/backlog`;
-                setJiraLink(jiraFullUrl);
-              }
-              setCurrently(5);
-            } catch (error) {
-              alert(error);
-              console.log("error", error);
-            }
-          }}
+          createProject={createProjects}
         />
         <LoadingPage
           index={4}
