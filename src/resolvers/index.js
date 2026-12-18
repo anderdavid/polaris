@@ -28,6 +28,7 @@ Reglas de validación:
    - En backend no olvides tareas de validacion, midlewares
    - En frontend no olvides tareas de adaptacion responsive
    - Asigna a cada tarea exactamente uno de estos roles en minúsculas: "devops", "frontend" o "backend".
+   - Pon en parentesis el role al final de cada tarea.
    - Genera minimo 20 tareas
    - Agrega tareas propias de la logica de negocio
    - Tampoco olvides pruebas unitarias

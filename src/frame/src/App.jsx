@@ -153,16 +153,16 @@ const App = () => {
       .join("\n");
 
     const prompt = [
-      `Ejecuta inmediatamente las siguientes acciones de aprovisionamiento en Jira y Confluence:`,
+      `Immediately execute the following provisioning actions in Jira:`,
       ``,
-      `1. CONFIGURACIÓN Y TAREAS EN JIRA:`,
-      `- Proyecto: "${projectKey}" (${projectName}).`,
-      `- Asegúrate de que el proyecto sea tipo SCRUM con Backlog activo.`,
-      `- Crea ${cleanTasks.length} tareas (tipo "Task" o "Historia") en el Backlog de "${projectKey}".`,
-      `- Usa cada línea como resumen (summary) y el texto entre paréntesis como label:`,
+      `1. JIRA CONFIGURATION AND TASKS:`,
+      `- Project: "${projectKey}" (${projectName}).`,
+      `- Ensure the project is a SCRUM type with an active Backlog.`,
+      `- Create ${cleanTasks.length} tasks (type "Task" or "Story") in the Backlog of "${projectKey}".`,
+      `- Use each line as the summary and the text in parentheses as the label:`,
       taskList,
       ``,
-      `Confirma la creación de las tareas en Jira`,
+      `Confirm the creation of the tasks in Jira.`,
     ].join("\n");
 
     console.log("prompt", prompt);
