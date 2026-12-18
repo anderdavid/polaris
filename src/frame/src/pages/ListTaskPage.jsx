@@ -197,7 +197,7 @@ export const ListTaskPage = ({ currently, createProject, listTasks }) => {
             icon={<FaFileUpload style={{ fontSize: "18px", color: "white" }} />}
             title={"Create Project"}
             background={"green"}
-            onClick={createProject}
+            onClick={() => createProject(tasks)}
           />
         </div>
       </div>

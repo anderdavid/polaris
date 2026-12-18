@@ -133,7 +133,6 @@ const App = () => {
 
   const createTasksAndDiagram = async (tasks = [], diagram = "") => {
     const projectKey = KEY;
-    // const confluenceSpaceKey = KEY;
     const projectName = `${title.replace("", "_")}`;
 
     console.log("task", tasks);
@@ -152,27 +151,6 @@ const App = () => {
         return `${i + 1}. ${t}`;
       })
       .join("\n");
-    //console.log("taskList", taskList);
-
-    /*    const prompt = [
-      `Actúa como el orquestador de aprovisionamiento del proyecto y ejecuta estas acciones:`,
-      ``,
-      `1. CONFIGURACIÓN DEL PROYECTO Y TAREAS EN JIRA:`,
-      `- Asegúrate de que el proyecto con clave "${projectKey}" (${projectName}) esté configurado como proyecto de software tipo SCRUM (con su Scrum Board y Backlog habilitados).`,
-      `- Crea ${cleanTasks.length} tareas (tipo "Task" o "Historia") en el Backlog del proyecto "${projectKey}".`,
-      `- Usa el texto de cada línea como resumen (summary).`,
-      `- El texto entre paréntesis indica el área (devops, backend, frontend, ui/ux) ponlo como label`,
-      `Lista de tareas para el Backlog:`,
-      taskList,
-      ``,
-      `2. MODELO ENTIDAD-RELACIÓN EN CONFLUENCE:`,
-      `- En el espacio "${confluenceSpaceKey}", crea una página titulada "Modelo Entidad-Relación - ${projectKey}".`,
-      `- Inserta y renderiza el siguiente diagrama (en formato PlantUML / Mermaid):`,
-      ``,
-      diagram,
-      ``,
-      `Por favor, confirma una vez creado el proyecto Scrum con sus tareas y publicada la página en Confluence.`,
-    ].join("\n"); */
 
     const prompt = [
       `Ejecuta inmediatamente las siguientes acciones de aprovisionamiento en Jira y Confluence:`,
@@ -184,19 +162,7 @@ const App = () => {
       `- Usa cada línea como resumen (summary) y el texto entre paréntesis como label:`,
       taskList,
       ``,
-      `2. PÁGINA EN CONFLUENCE:`,
-      `- Proyecto: "${projectKey}" (${projectName}).`,
-      `- Usa la herramienta de creación de páginas de Confluence para crear una página en el espacio con clave "${projectKey}".`,
-      `- Título exacto de la página: "Modelo Entidad-Relación - ${projectKey}".`,
-      `- Contenido de la página: Inserta EXCLUSIVAMENTE el siguiente diagrama utilizando un bloque de macro Mermaid (\`\`\`mermaid) para que Confluence lo renderice como esquema visual:`,
-      ``,
-      `\`\`\`mermaid`,
-      diagram,
-      `\`\`\``,
-      ``,
-      `- No incluyas tablas de requerimientos, resúmenes ni listas de tareas en esta página de Confluence. Solo el diagrama.`,
-      ``,
-      `Confirma la creación de las tareas en Jira y genera la página en Confluence.`,
+      `Confirma la creación de las tareas en Jira`,
     ].join("\n");
 
     console.log("prompt", prompt);
@@ -208,34 +174,7 @@ const App = () => {
     });
   };
 
-  const analizePdf = async (textoPdf) => {
-    if (textoPdf === null || textoPdf === "") {
-      console.error("no se pudo leer texto");
-      alert("no se pudo leer texto");
-      return;
-    }
-
-    try {
-      const prompt = [
-        `Analiza el texto de ${textoPdf} construye un array de lista de tareas llamado myTasks`,
-        "identifica tareas de devops, frontend y backend pon ([rol por ejemplo backend]) al final de cada tarea",
-        "ten en cuenta el stack de la empresa docker, nest, postgresql, react",
-        "",
-      ].join("\n");
-
-      const rovoResponse = await rovo.open({
-        type: "forge",
-        agentName: "pdf analizer",
-        agentKey: "pdf-analizer",
-        prompt,
-      });
-      console.log("rovoResponse", rovoResponse);
-    } catch (error) {
-      console.error("Error abriendo el agente Rovo");
-    }
-  };
-
-  const createProjects = async () => {
+  const createProjects = async (tasks) => {
     try {
       setCurrently(4);
       const reponseCretateConfluence = await createConfluenceSpace();
@@ -243,7 +182,6 @@ const App = () => {
       console.log("responseCreateConfluece", reponseCretateConfluence);
 
       if (reponseCretateConfluence.id) {
-        // await createErDiagramPage(reponseCretateConfluence.id, KEY, diagram);
         await invoke("createErDiagramPage", {
           spaceId: reponseCretateConfluence.id,
           projectKey: KEY,
@@ -252,12 +190,7 @@ const App = () => {
         const spaceFullUrl = `${reponseCretateConfluence._links.base}${reponseCretateConfluence._links.webui}`;
         setLinkConfluence(spaceFullUrl);
       }
-
-      /*   if (reponseCretateConfluence._links) {
-        const spaceFullUrl = `${reponseCretateConfluence._links.base}${reponseCretateConfluence._links.webui}`;
-         setLinkConfluence(spaceFullUrl);
-      } */
-      /* const responseCreateJira = await createJiraProject();
+      const responseCreateJira = await createJiraProject();
       console.log("responseCreateJira", responseCreateJira);
       const boardId = await getProjectBoardId(KEY);
       console.log("boardId", boardId);
@@ -265,8 +198,9 @@ const App = () => {
         const jiraFullUrl = `https://one-atlas-ejun.atlassian.net/jira/software/c/projects/${responseCreateJira.key}/boards/${boardId}/backlog`;
         setJiraLink(jiraFullUrl);
       }
+      console.log("create projects tasks", tasks);
       await createTasksAndDiagram(tasks, diagram);
-      setCurrently(5); */
+      setCurrently(5);
     } catch (error) {
       alert(error);
       console.log("error", error);
@@ -286,7 +220,7 @@ const App = () => {
     try {
       console.log("agentResponse", "loading...");
       const response = await invoke("generateProjectTasks", texto);
-      console.log("agentResponse", "response: " + JSON.stringify(response));
+      //console.log("agentResponse", "response: " + JSON.stringify(response));
 
       if (response.error) {
         handleError(response.error);
@@ -327,7 +261,7 @@ const App = () => {
         <ListTaskPage
           currently={currently}
           listTasks={tasks}
-          createProject={createProjects}
+          createProject={(mTasks) => createProjects(mTasks)}
         />
         <LoadingPage
           index={4}

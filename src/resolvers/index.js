@@ -64,54 +64,6 @@ ${payload}
 
     const tasks = JSON.parse(sanitizedResponse);
 
-    /*  const tasks = {
-      tasks: [
-        {
-          task: "Configuracion inicial de entorno Docker y despliegue base de PostgreSQL",
-          role: "devops",
-        },
-        {
-          task: "Creacion de esquema de base de datos y migraciones para usuarios, citas e inventario",
-          role: "backend",
-        },
-        {
-          task: "Implementacion de API REST en NestJS para autenticacion y gestion de perfiles",
-          role: "backend",
-        },
-        {
-          task: "Implementacion de modulo de agendamiento inteligente y calculo de disponibilidad en NestJS",
-          role: "backend",
-        },
-        {
-          task: "Implementacion de pasarela de pagos y gestion de transacciones en NestJS",
-          role: "backend",
-        },
-        {
-          task: "Implementacion de gestion de inventario central y asignado a tecnicos en NestJS",
-          role: "backend",
-        },
-        {
-          task: "Desarrollo de interfaz web en React para Portal de Clientes (Reservas y Seguimiento)",
-          role: "frontend",
-        },
-        {
-          task: "Desarrollo de interfaz web movil en React para Vista de Trabajo en Ruta (Tecnicos)",
-          role: "frontend",
-        },
-        {
-          task: "Desarrollo de panel de administracion en React para Torre de Control y Operaciones",
-          role: "frontend",
-        },
-        {
-          task: "Configuracion de pipelines CI/CD y despliegue contenerizado con Docker",
-          role: "devops",
-        },
-      ],
-      diagram:
-        "usuarios { int id PK, string nombre, string email, string rol } citas { int id PK, int cliente_id FK, int tecnico_id FK, string estado, timestamp fecha, string direccion } inventario { int id PK, string nombre, int cantidad, int tecnico_id FK } repuestos_servicio { int id PK, int cita_id FK, int repuesto_id FK, int cantidad } usuarios ||--o{ citas : realiza_o_atiende usuarios ||--o{ inventario : posee citas ||--o{ repuestos_servicio : utiliza inventario ||--o{ repuestos_servicio : incluye",
-      error: "",
-    }; */
-
     return {
       success: true,
       ...tasks,
@@ -137,42 +89,25 @@ resolver.define("createErDiagramPage", async ({ payload }) => {
     .trim();
 
   const base64 = btoa(unescape(encodeURIComponent(cleanedMermaid)));
-  const diagramUrl = `https://mermaid.ink/svg/${base64}`;
-  console.log("diagramUrl", diagramUrl);
+  const diagramUrl = `https://mermaid.ink/svg/${base64}?bgColor=FFFFFF`;
+  //console.log("diagramUrl", diagramUrl);
 
   const storageBody = `
-    <p>
-      <ac:image c:width="1000" ac:align="center" ac:alt="Diagrama Entidad-Relación">
-        <ri:url ri:value="${diagramUrl}" />
-      </ac:image>
-    </p>
-    <ac:structured-macro ac:name="expand">
-      <ac:parameter ac:name="title">Ver código fuente Mermaid</ac:parameter>
-      <ac:rich-text-body>
-        <ac:structured-macro ac:name="code">
-          <ac:parameter ac:name="language">mermaid</ac:parameter>
-          <ac:plain-text-body><![CDATA[${mermaidDiagramText}]]></ac:plain-text-body>
-        </ac:structured-macro>
-      </ac:rich-text-body>
-    </ac:structured-macro>
-  `;
-
-  /*  const adfBody = {
-    version: 1,
-    type: "doc",
-    content: [
-      {
-        type: "codeBlock",
-        attrs: { language: "mermaid" },
-        content: [
-          {
-            type: "text",
-            text: mermaidDiagramText,
-          },
-        ],
-      },
-    ],
-  }; */
+  <p>
+    <ac:image ac:layout="wide" ac:align="center" ac:alt="Diagrama Entidad-Relación">
+      <ri:url ri:value="${diagramUrl}" />
+    </ac:image>
+  </p>
+  <ac:structured-macro ac:name="expand">
+    <ac:parameter ac:name="title">Ver código fuente Mermaid</ac:parameter>
+    <ac:rich-text-body>
+      <ac:structured-macro ac:name="code">
+        <ac:parameter ac:name="language">mermaid</ac:parameter>
+        <ac:plain-text-body><![CDATA[${mermaidDiagramText}]]></ac:plain-text-body>
+      </ac:structured-macro>
+    </ac:rich-text-body>
+  </ac:structured-macro>
+`;
 
   const response = await api
     .asApp()
