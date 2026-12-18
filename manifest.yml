@@ -43,6 +43,7 @@ permissions:
     - read:confluence-space.summary
     - write:space:confluence
     - write:confluence-content
+    - write:page:confluence
   content:
     styles:
       - unsafe-inline

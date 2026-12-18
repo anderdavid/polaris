@@ -1,5 +1,6 @@
 import Resolver from "@forge/resolver";
 import { GoogleGenAI } from "@google/genai";
+import api, { route } from "@forge/api";
 
 const resolver = new Resolver();
 
@@ -49,7 +50,7 @@ DOCUMENTO:
 ${payload}
 `.trim();
   try {
-    /* const response = await ai.models.generateContent({
+    const response = await ai.models.generateContent({
       model: "gemini-3.5-flash-lite",
       contents: prompt,
     });
@@ -61,9 +62,9 @@ ${payload}
       .replace(/```/g, "")
       .trim();
 
-    const tasks = JSON.parse(sanitizedResponse); */
+    const tasks = JSON.parse(sanitizedResponse);
 
-    const tasks = {
+    /*  const tasks = {
       tasks: [
         {
           task: "Configuracion inicial de entorno Docker y despliegue base de PostgreSQL",
@@ -109,7 +110,7 @@ ${payload}
       diagram:
         "usuarios { int id PK, string nombre, string email, string rol } citas { int id PK, int cliente_id FK, int tecnico_id FK, string estado, timestamp fecha, string direccion } inventario { int id PK, string nombre, int cantidad, int tecnico_id FK } repuestos_servicio { int id PK, int cita_id FK, int repuesto_id FK, int cantidad } usuarios ||--o{ citas : realiza_o_atiende usuarios ||--o{ inventario : posee citas ||--o{ repuestos_servicio : utiliza inventario ||--o{ repuestos_servicio : incluye",
       error: "",
-    };
+    }; */
 
     return {
       success: true,
@@ -123,6 +124,81 @@ ${payload}
       error: error.message,
     };
   }
+});
+
+resolver.define("createErDiagramPage", async ({ payload }) => {
+  const { spaceId, projectKey, mermaidDiagramText } = payload;
+  const pageTitle = `Modelo Entidad-Relación - ${projectKey}`;
+
+  const cleanedMermaid = mermaidDiagramText
+    .replace(/",\s*"error":\s*""\s*\}?$/g, "")
+    .replace(/^"/, "")
+    .replace(/\\n/g, "\n")
+    .trim();
+
+  const base64 = btoa(unescape(encodeURIComponent(cleanedMermaid)));
+  const diagramUrl = `https://mermaid.ink/svg/${base64}`;
+  console.log("diagramUrl", diagramUrl);
+
+  const storageBody = `
+    <p>
+      <ac:image c:width="1000" ac:align="center" ac:alt="Diagrama Entidad-Relación">
+        <ri:url ri:value="${diagramUrl}" />
+      </ac:image>
+    </p>
+    <ac:structured-macro ac:name="expand">
+      <ac:parameter ac:name="title">Ver código fuente Mermaid</ac:parameter>
+      <ac:rich-text-body>
+        <ac:structured-macro ac:name="code">
+          <ac:parameter ac:name="language">mermaid</ac:parameter>
+          <ac:plain-text-body><![CDATA[${mermaidDiagramText}]]></ac:plain-text-body>
+        </ac:structured-macro>
+      </ac:rich-text-body>
+    </ac:structured-macro>
+  `;
+
+  /*  const adfBody = {
+    version: 1,
+    type: "doc",
+    content: [
+      {
+        type: "codeBlock",
+        attrs: { language: "mermaid" },
+        content: [
+          {
+            type: "text",
+            text: mermaidDiagramText,
+          },
+        ],
+      },
+    ],
+  }; */
+
+  const response = await api
+    .asApp()
+    .requestConfluence(route`/wiki/api/v2/pages`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({
+        spaceId: spaceId,
+        status: "current",
+        title: pageTitle,
+        body: {
+          representation: "storage",
+          value: storageBody,
+        },
+      }),
+    });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(`Error Confluence: ${errText}`);
+  }
+
+  return await response.json();
 });
 
 export const handler = resolver.getDefinitions();

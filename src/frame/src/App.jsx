@@ -131,65 +131,6 @@ const App = () => {
     }
   };
 
-  /**
-   * Crea la página del Modelo ER con el bloque Mermaid directamente en el espacio creado.
-   * @param {string} spaceId - El ID numérico del espacio devuelto al crear el espacio
-   * @param {string} projectKey - Clave del proyecto (ej: "CD0C")
-   * @param {string} mermaidDiagramText - Código del diagrama Mermaid
-   */
-
-  async function createErDiagramPage(spaceId, projectKey, mermaidDiagramText) {
-    const pageTitle = `Modelo Entidad-Relación - ${projectKey}`;
-
-    // Definición del contenido en formato ADF (Atlassian Document Format)
-    // Utiliza un codeBlock con lenguaje "mermaid" que Confluence renderiza nativamente
-    const adfBody = {
-      version: 1,
-      type: "doc",
-      content: [
-        {
-          type: "codeBlock",
-          attrs: { language: "mermaid" },
-          content: [
-            {
-              type: "text",
-              text: mermaidDiagramText,
-            },
-          ],
-        },
-      ],
-    };
-
-    const payload = {
-      spaceId: spaceId,
-      status: "current",
-      title: pageTitle,
-      body: {
-        representation: "atlas_doc_format",
-        value: JSON.stringify(adfBody),
-      },
-    };
-
-    const response = await api
-      .asApp()
-      .requestConfluence(route`/wiki/api/v2/pages`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify(payload),
-      });
-
-    if (!response.ok) {
-      const errorData = await response.text();
-      throw new Error(`Error creando la página en Confluence: ${errorData}`);
-    }
-
-    const pageData = await response.json();
-    return pageData; // Contiene pageData._links.base + pageData._links.webui para redirigir
-  }
-
   const createTasksAndDiagram = async (tasks = [], diagram = "") => {
     const projectKey = KEY;
     // const confluenceSpaceKey = KEY;
@@ -299,11 +240,24 @@ const App = () => {
       setCurrently(4);
       const reponseCretateConfluence = await createConfluenceSpace();
 
-      if (reponseCretateConfluence._links) {
+      console.log("responseCreateConfluece", reponseCretateConfluence);
+
+      if (reponseCretateConfluence.id) {
+        // await createErDiagramPage(reponseCretateConfluence.id, KEY, diagram);
+        await invoke("createErDiagramPage", {
+          spaceId: reponseCretateConfluence.id,
+          projectKey: KEY,
+          mermaidDiagramText: diagram,
+        });
         const spaceFullUrl = `${reponseCretateConfluence._links.base}${reponseCretateConfluence._links.webui}`;
         setLinkConfluence(spaceFullUrl);
       }
-      const responseCreateJira = await createJiraProject();
+
+      /*   if (reponseCretateConfluence._links) {
+        const spaceFullUrl = `${reponseCretateConfluence._links.base}${reponseCretateConfluence._links.webui}`;
+         setLinkConfluence(spaceFullUrl);
+      } */
+      /* const responseCreateJira = await createJiraProject();
       console.log("responseCreateJira", responseCreateJira);
       const boardId = await getProjectBoardId(KEY);
       console.log("boardId", boardId);
@@ -312,7 +266,7 @@ const App = () => {
         setJiraLink(jiraFullUrl);
       }
       await createTasksAndDiagram(tasks, diagram);
-      setCurrently(5);
+      setCurrently(5); */
     } catch (error) {
       alert(error);
       console.log("error", error);

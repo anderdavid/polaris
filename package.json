@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@atlaskit/logo": "^23.4.1",
+    "@forge/api": "^8.6.1",
     "@forge/bridge": "7.5.0-next.7",
     "@forge/react": "12.6.1-next.2",
     "@forge/resolver": "2.0.2",
