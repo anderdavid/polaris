@@ -19,7 +19,7 @@ Eres un arquitecto de software senior. Tu única salida debe ser un objeto JSON 
 
 Reglas de validación:
 1. Analiza el contenido de DOCUMENTO y determina si corresponde a un RFP (Request for Proposal) o documento de requerimientos de software.
-2. Si el documento NO es un RFP ni un documento de requerimientos de software (por ejemplo: es un CV, factura, contrato general, artículo, imagen sin texto útil o contenido fuera de contexto), NO generes tareas ni diagrama: devuelve "tasks": [], "diagram": "", y coloca un mensaje claro en "error" (por ejemplo: "El documento no corresponde a un RFP o especificación de requerimientos de software.").
+2. Si el documento NO es un RFP ni un documento de requerimientos de software (por ejemplo: es un CV, factura, contrato general, artículo, imagen sin texto útil o contenido fuera de contexto), NO generes tareas ni diagramas: devuelve "tasks": [], "diagram": "", "infrastructureDiagram": "", "pmiDependenciesDiagram": "", "stateDiagram": "", y coloca un mensaje claro en "error" (por ejemplo: "El documento no corresponde a un RFP o especificación de requerimientos de software.").
 3. Si SÍ es un RFP o documento de requerimientos válido:
    - Establece "error": "".
    - Genera tareas técnicas concretas y accionables para el stack oficial de la empresa: Docker, NestJS, PostgreSQL y React.
@@ -34,6 +34,11 @@ Reglas de validación:
    - Tampoco olvides pruebas unitarias
    - Entregame las tareas en ingles
    - Genera un diagrama entidad-relación en sintaxis Mermaid (erDiagram) como string en "diagram" basado en las entidades del documento (si no hay entidades claras, usa un string vacío "").
+   - Genera un diagrama de arquitectura de infraestructura en sintaxis Mermaid (flowchart LR) como string en "infrastructureDiagram" usando ÚNICAMENTE el stack oficial de la empresa (React, NestJS, PostgreSQL, Docker / Docker Compose, Nginx como reverse proxy y servicios externos mínimos requeridos por el negocio como pasarela de pagos o mapas). NO incluyas servicios de AWS, GCP ni Azure.
+   - Genera un diagrama de red de precedencias estilo PMI en sintaxis Mermaid (flowchart LR) como string en "pmiDependenciesDiagram" organizado por fases de entrega, mostrando dependencias Fin-a-Inicio (FS), hitos y diferenciando visualmente la ruta crítica con classDef.
+   - Genera un diagrama de estados en sintaxis Mermaid (stateDiagram-v2) como string en "stateDiagram" que modele el ciclo de vida principal del proceso o servicio descrito en el documento.
+   - Todos los diagramas deben ser strings válidos de Mermaid sin bloques \`\`\`mermaid, usando \\n para saltos de línea.
+   - Todos los diagramas deben estar en ingles 
 
 Esquema JSON obligatorio:
 {
@@ -44,6 +49,9 @@ Esquema JSON obligatorio:
     }
   ],
   "diagram": "string",
+  "infrastructureDiagram": "string",
+  "pmiDependenciesDiagram": "string",
+  "stateDiagram": "string",
   "error": "string"
 }
 
@@ -81,7 +89,7 @@ ${payload}
 
 resolver.define("createErDiagramPage", async ({ payload }) => {
   const { spaceId, projectKey, mermaidDiagramText } = payload;
-  const pageTitle = `Modelo Entidad-Relación - ${projectKey}`;
+  const pageTitle = `Entity Relation Diagram - ${projectKey}`;
 
   const cleanedMermaid = mermaidDiagramText
     .replace(/",\s*"error":\s*""\s*\}?$/g, "")
@@ -105,6 +113,179 @@ resolver.define("createErDiagramPage", async ({ payload }) => {
       <ac:structured-macro ac:name="code">
         <ac:parameter ac:name="language">mermaid</ac:parameter>
         <ac:plain-text-body><![CDATA[${mermaidDiagramText}]]></ac:plain-text-body>
+      </ac:structured-macro>
+    </ac:rich-text-body>
+  </ac:structured-macro>
+`;
+
+  const response = await api
+    .asApp()
+    .requestConfluence(route`/wiki/api/v2/pages`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({
+        spaceId: spaceId,
+        status: "current",
+        title: pageTitle,
+        body: {
+          representation: "storage",
+          value: storageBody,
+        },
+      }),
+    });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(`Error Confluence: ${errText}`);
+  }
+
+  return await response.json();
+});
+
+/////////////////
+
+resolver.define("createInfrastructureDiagramPage", async ({ payload }) => {
+  const { spaceId, projectKey, infrastructureDiagram } = payload;
+  const pageTitle = `Infraestructure Diagram - ${projectKey}`;
+
+  const cleanedMermaid = infrastructureDiagram
+    .replace(/",\s*"error":\s*""\s*\}?$/g, "")
+    .replace(/^"/, "")
+    .replace(/\\n/g, "\n")
+    .trim();
+
+  const base64 = btoa(unescape(encodeURIComponent(cleanedMermaid)));
+  const diagramUrl = `https://mermaid.ink/svg/${base64}?bgColor=FFFFFF`;
+
+  const storageBody = `
+  <p>
+    <ac:image ac:layout="wide" ac:align="center" ac:alt="Diagrama de Infraestructura">
+      <ri:url ri:value="${diagramUrl}" />
+    </ac:image>
+  </p>
+  <ac:structured-macro ac:name="expand">
+    <ac:parameter ac:name="title">Ver código fuente Mermaid</ac:parameter>
+    <ac:rich-text-body>
+      <ac:structured-macro ac:name="code">
+        <ac:parameter ac:name="language">mermaid</ac:parameter>
+        <ac:plain-text-body><![CDATA[${infrastructureDiagram}]]></ac:plain-text-body>
+      </ac:structured-macro>
+    </ac:rich-text-body>
+  </ac:structured-macro>
+`;
+
+  const response = await api
+    .asApp()
+    .requestConfluence(route`/wiki/api/v2/pages`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({
+        spaceId: spaceId,
+        status: "current",
+        title: pageTitle,
+        body: {
+          representation: "storage",
+          value: storageBody,
+        },
+      }),
+    });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(`Error Confluence: ${errText}`);
+  }
+
+  return await response.json();
+});
+
+resolver.define("createPmiDependenciesDiagramPage", async ({ payload }) => {
+  const { spaceId, projectKey, pmiDependenciesDiagram } = payload;
+  const pageTitle = `PMI Dependencies Diagram - ${projectKey}`;
+
+  const cleanedMermaid = pmiDependenciesDiagram
+    .replace(/",\s*"error":\s*""\s*\}?$/g, "")
+    .replace(/^"/, "")
+    .replace(/\\n/g, "\n")
+    .trim();
+
+  const base64 = btoa(unescape(encodeURIComponent(cleanedMermaid)));
+  const diagramUrl = `https://mermaid.ink/svg/${base64}?bgColor=FFFFFF`;
+
+  const storageBody = `
+  <p>
+    <ac:image ac:layout="wide" ac:align="center" ac:alt="Diagrama de Dependencias PMI">
+      <ri:url ri:value="${diagramUrl}" />
+    </ac:image>
+  </p>
+  <ac:structured-macro ac:name="expand">
+    <ac:parameter ac:name="title">Ver código fuente Mermaid</ac:parameter>
+    <ac:rich-text-body>
+      <ac:structured-macro ac:name="code">
+        <ac:parameter ac:name="language">mermaid</ac:parameter>
+        <ac:plain-text-body><![CDATA[${pmiDependenciesDiagram}]]></ac:plain-text-body>
+      </ac:structured-macro>
+    </ac:rich-text-body>
+  </ac:structured-macro>
+`;
+
+  const response = await api
+    .asApp()
+    .requestConfluence(route`/wiki/api/v2/pages`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({
+        spaceId: spaceId,
+        status: "current",
+        title: pageTitle,
+        body: {
+          representation: "storage",
+          value: storageBody,
+        },
+      }),
+    });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(`Error Confluence: ${errText}`);
+  }
+
+  return await response.json();
+});
+
+resolver.define("createStateDiagramPage", async ({ payload }) => {
+  const { spaceId, projectKey, stateDiagram } = payload;
+  const pageTitle = `States Diagram - ${projectKey}`;
+
+  const cleanedMermaid = stateDiagram
+    .replace(/",\s*"error":\s*""\s*\}?$/g, "")
+    .replace(/^"/, "")
+    .replace(/\\n/g, "\n")
+    .trim();
+
+  const base64 = btoa(unescape(encodeURIComponent(cleanedMermaid)));
+  const diagramUrl = `https://mermaid.ink/svg/${base64}?bgColor=FFFFFF`;
+
+  const storageBody = `
+  <p>
+    <ac:image ac:layout="wide" ac:align="center" ac:alt="Diagrama de Estados">
+      <ri:url ri:value="${diagramUrl}" />
+    </ac:image>
+  </p>
+  <ac:structured-macro ac:name="expand">
+    <ac:parameter ac:name="title">Ver código fuente Mermaid</ac:parameter>
+    <ac:rich-text-body>
+      <ac:structured-macro ac:name="code">
+        <ac:parameter ac:name="language">mermaid</ac:parameter>
+        <ac:plain-text-body><![CDATA[${stateDiagram}]]></ac:plain-text-body>
       </ac:structured-macro>
     </ac:rich-text-body>
   </ac:structured-macro>

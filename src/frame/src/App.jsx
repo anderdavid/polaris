@@ -14,7 +14,7 @@ import { LinksPage } from "./pages/LInksPage";
 
 import "./app.css";
 
-const KEY = "CD0C";
+const BASE_KEY = "CD0C";
 
 const context = await view.getContext();
 const userAccountId = context.accountId;
@@ -28,6 +28,9 @@ const App = () => {
   const [tasks, setTasks] = useState([]);
   const [title, setTitle] = useState("");
   const [diagram, setDiagram] = useState("");
+  const [infraDiagram, setInfraDiagram] = useState("");
+  const [pmiDiagram, setPmiDiagram] = useState("");
+  const [stateDiagram, setStateDiagram] = useState("");
   const [linkConfluence, setLinkConfluence] = useState("confluenceLink");
   const [jiraLink, setJiraLink] = useState("jiralink");
 
@@ -55,11 +58,9 @@ const App = () => {
     return null;
   };
 
-  const createJiraProject = async () => {
-    const KEY = "CD0C";
-
+  const createJiraProject = async (mKey) => {
     const payload = {
-      key: KEY,
+      key: mKey,
       name: title,
       projectTypeKey: "software",
       projectTemplateKey:
@@ -98,9 +99,9 @@ const App = () => {
     }
   };
 
-  const createConfluenceSpace = async () => {
+  const createConfluenceSpace = async (mKey) => {
     const payload = {
-      key: KEY,
+      key: mKey,
       name: title,
       type: "global",
       description: {
@@ -131,8 +132,11 @@ const App = () => {
     }
   };
 
-  const createTasksAndDiagram = async (tasks = [], diagram = "") => {
-    const projectKey = KEY;
+  const createTasksAndDiagram = async (
+    tasks = [],
+    projectKey,
+    diagram = "",
+  ) => {
     const projectName = `${title.replace("", "_")}`;
 
     console.log("task", tasks);
@@ -158,11 +162,17 @@ const App = () => {
       `1. JIRA CONFIGURATION AND TASKS:`,
       `- Project: "${projectKey}" (${projectName}).`,
       `- Ensure the project is a SCRUM type with an active Backlog.`,
-      `- Create ${cleanTasks.length} tasks (type "Task" or "Story") in the Backlog of "${projectKey}".`,
-      `- Use each line as the summary and the text in parentheses as the label:`,
+      `- Create ${cleanTasks.length} work items in the Backlog of "${projectKey}".`,
+      ``,
+      `RULES FOR CREATING EACH ITEM:`,
+      `- Issue Type: Default to "Task". If a line starts with a specific type in brackets (e.g. "[Spike]", "[Bug]", "[Story]"), use that issue type if available in the project; otherwise, fallback to "Task" and add it as a label (e.g., label "spike").`,
+      `- Summary: Keep the FULL text of the line verbatim as the Summary, PRESERVING the parentheses at the end (e.g., "Develop Clients CRUD module (backend)"). Do not strip or clean out the parentheses.`,
+      `- Labels: Extract the category from the parentheses at the end (e.g. "frontend", "backend", "devops") and assign it as a Jira label in lowercase.`,
+      ``,
+      `TASK LIST:`,
       taskList,
       ``,
-      `Confirm the creation of the tasks in Jira.`,
+      `Confirm the creation of all items in Jira with their respective keys and types.`,
     ].join("\n");
 
     console.log("prompt", prompt);
@@ -177,7 +187,8 @@ const App = () => {
   const createProjects = async (tasks) => {
     try {
       setCurrently(4);
-      const reponseCretateConfluence = await createConfluenceSpace();
+      const KEY = `${BASE_KEY}${Math.floor(Math.random() * 100)}`;
+      const reponseCretateConfluence = await createConfluenceSpace(KEY);
 
       console.log("responseCreateConfluece", reponseCretateConfluence);
 
@@ -187,10 +198,26 @@ const App = () => {
           projectKey: KEY,
           mermaidDiagramText: diagram,
         });
+        await invoke("createInfrastructureDiagramPage", {
+          spaceId: reponseCretateConfluence.id,
+          projectKey: KEY,
+          infrastructureDiagram: infraDiagram,
+        });
+        await invoke("createPmiDependenciesDiagramPage", {
+          spaceId: reponseCretateConfluence.id,
+          projectKey: KEY,
+          pmiDependenciesDiagram: pmiDiagram,
+        });
+
+        await invoke("createStateDiagramPage", {
+          spaceId: reponseCretateConfluence.id,
+          projectKey: KEY,
+          stateDiagram: stateDiagram,
+        });
         const spaceFullUrl = `${reponseCretateConfluence._links.base}${reponseCretateConfluence._links.webui}`;
         setLinkConfluence(spaceFullUrl);
       }
-      const responseCreateJira = await createJiraProject();
+      /* const responseCreateJira = await createJiraProject(KEY);
       console.log("responseCreateJira", responseCreateJira);
       const boardId = await getProjectBoardId(KEY);
       console.log("boardId", boardId);
@@ -198,8 +225,8 @@ const App = () => {
         const jiraFullUrl = `https://one-atlas-ejun.atlassian.net/jira/software/c/projects/${responseCreateJira.key}/boards/${boardId}/backlog`;
         setJiraLink(jiraFullUrl);
       }
-      console.log("create projects tasks", tasks);
-      await createTasksAndDiagram(tasks, diagram);
+      console.log("create projects tasks", tasks); */
+      await createTasksAndDiagram(tasks, KEY, diagram);
       setCurrently(5);
     } catch (error) {
       alert(error);
@@ -220,7 +247,7 @@ const App = () => {
     try {
       console.log("agentResponse", "loading...");
       const response = await invoke("generateProjectTasks", texto);
-      //console.log("agentResponse", "response: " + JSON.stringify(response));
+      console.log("agentResponse", "response: " + JSON.stringify(response));
 
       if (response.error) {
         handleError(response.error);
@@ -237,6 +264,9 @@ const App = () => {
       }
       setTasks(response.tasks);
       setDiagram(response.diagram);
+      setInfraDiagram(response.infrastructureDiagram);
+      setPmiDiagram(response.pmiDependenciesDiagram);
+      setStateDiagram(response.stateDiagram);
       setCurrently(3);
     } catch (error) {
       handleError(error);
