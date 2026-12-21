@@ -62,7 +62,7 @@ const App = () => {
   const createJiraProject = async (mKey) => {
     const payload = {
       key: mKey,
-      name: title,
+      name: `${title} ${mKey}`,
       projectTypeKey: "software",
       projectTemplateKey:
         "com.pyxis.greenhopper.jira:gh-simplified-scrum-classic",
@@ -167,8 +167,8 @@ const App = () => {
       ``,
       `RULES FOR CREATING EACH ITEM:`,
       `- Issue Type: Default to "Task". If a line starts with a specific type in brackets (e.g. "[Spike]", "[Bug]", "[Story]"), use that issue type if available in the project; otherwise, fallback to "Task" and add it as a label (e.g., label "spike").`,
-      `- Summary: Keep the FULL text of the line verbatim as the Summary, PRESERVING the parentheses at the end (e.g., "Develop Clients CRUD module (backend)"). Do not strip or clean out the parentheses.`,
-      `- Labels: Extract the category from the parentheses at the end (e.g. "frontend", "backend", "devops") and assign it as a Jira label in lowercase.`,
+      `- Summary: Use the line text for the Summary, ensuring the role/category in parentheses appears EXACTLY ONCE at the end. If the input contains repeated parentheses (e.g., "... (backend) (backend)"), normalize it to a single occurrence: "... (backend)".`,
+      `- Labels: Extract the category from the final parentheses (e.g. "frontend", "backend", "devops") and assign it as a Jira label in lowercase.`,
       ``,
       `TASK LIST:`,
       taskList,
@@ -225,7 +225,7 @@ const App = () => {
         const spaceFullUrl = `${reponseCretateConfluence._links.base}${reponseCretateConfluence._links.webui}`;
         setLinkConfluence(spaceFullUrl);
       }
-      /* const responseCreateJira = await createJiraProject(KEY);
+      const responseCreateJira = await createJiraProject(KEY);
       console.log("responseCreateJira", responseCreateJira);
       const boardId = await getProjectBoardId(KEY);
       console.log("boardId", boardId);
@@ -233,7 +233,7 @@ const App = () => {
         const jiraFullUrl = `https://one-atlas-ejun.atlassian.net/jira/software/c/projects/${responseCreateJira.key}/boards/${boardId}/backlog`;
         setJiraLink(jiraFullUrl);
       }
-      console.log("create projects tasks", tasks); */
+      console.log("create projects tasks", tasks);
       await createTasksAndDiagram(tasks, KEY, diagram);
       setCurrently(5);
     } catch (error) {

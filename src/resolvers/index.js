@@ -103,7 +103,7 @@ resolver.define("createErDiagramPage", async ({ payload }) => {
 
   const storageBody = `
   <p>
-    <ac:image ac:layout="wide" ac:align="center" ac:alt="Diagrama Entidad-Relación">
+    <ac:image ac:layout="wide" ac:align="center" ac:alt="Entity Relation Diagram">
       <ri:url ri:value="${diagramUrl}" />
     </ac:image>
   </p>
@@ -321,7 +321,6 @@ resolver.define("updateHomepageWithPdf", async ({ payload }) => {
   const pageTitle = `Brief of project - ${projectKey}`;
   const safeFileName = fileName || `Documento-${projectKey}.pdf`;
 
-  // 1. Obtener la página principal (homepageId) del espacio
   const spaceResponse = await api
     .asApp()
     .requestConfluence(route`/wiki/api/v2/spaces/${spaceId}`, {
@@ -368,7 +367,6 @@ resolver.define("updateHomepageWithPdf", async ({ payload }) => {
     </p>
     <p>
       <ac:link>
-        <ri:attachment ri:filename="${safeFileName}" />
         <ac:plain-text-link-body><![CDATA[📥 download file (${safeFileName})]]></ac:plain-text-link-body>
       </ac:link>
     </p>
@@ -392,7 +390,7 @@ resolver.define("updateHomepageWithPdf", async ({ payload }) => {
         },
         version: {
           number: currentVersion + 1,
-          message: "Página inicial configurada con el PDF del proyecto",
+          message: "Page configured with intial pdf of project",
         },
       }),
     });
