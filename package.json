@@ -12,7 +12,8 @@
   },
   "devDependencies": {
     "eslint": "^8.56.0",
-    "eslint-plugin-react-hooks": "^4.6.0"
+    "eslint-plugin-react-hooks": "^4.6.0",
+    "vite-plugin-node-polyfills": "^0.28.0"
   },
   "dependencies": {
     "@atlaskit/logo": "^23.4.1",
