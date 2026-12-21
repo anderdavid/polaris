@@ -40,6 +40,9 @@ permissions:
     - read:project:jira
     - read:board-scope:jira-software
     - read:jira-user
+    - read:page:confluence
+    - read:space:confluence
+    - write:confluence-file
     - read:confluence-space.summary
     - write:space:confluence
     - write:confluence-content

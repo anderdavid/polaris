@@ -31,6 +31,7 @@ const App = () => {
   const [infraDiagram, setInfraDiagram] = useState("");
   const [pmiDiagram, setPmiDiagram] = useState("");
   const [stateDiagram, setStateDiagram] = useState("");
+  const [pdfBase64, setPdfBase64] = useState("");
   const [linkConfluence, setLinkConfluence] = useState("confluenceLink");
   const [jiraLink, setJiraLink] = useState("jiralink");
 
@@ -214,6 +215,13 @@ const App = () => {
           projectKey: KEY,
           stateDiagram: stateDiagram,
         });
+
+        await invoke("updateHomepageWithPdf", {
+          spaceId: reponseCretateConfluence.id,
+          projectKey: KEY,
+          fileName: title,
+          fileBase64: pdfBase64,
+        });
         const spaceFullUrl = `${reponseCretateConfluence._links.base}${reponseCretateConfluence._links.webui}`;
         setLinkConfluence(spaceFullUrl);
       }
@@ -240,8 +248,9 @@ const App = () => {
     setCurrently(1);
   };
 
-  const homeHandleClick = async (title, texto) => {
+  const homeHandleClick = async (title, texto, base64File) => {
     setTitle(title);
+    setPdfBase64(base64File);
     setCurrently(2);
 
     try {

@@ -12,6 +12,7 @@ pdfjs.GlobalWorkerOptions.workerSrc = new URL(
 
 export const HomePage = ({ currently, onUpload }) => {
   const onFile = async (e) => {
+    const file = e.target.files[0];
     const buf = await e.target.files[0].arrayBuffer();
     const title = await e.target.files[0].name;
     const pdf = await pdfjs.getDocument({ data: buf }).promise;
@@ -24,7 +25,19 @@ export const HomePage = ({ currently, onUpload }) => {
         `\n--- Página ${i} ---\n` + content.items.map((t) => t.str).join(" ");
     }
 
-    onUpload(title, await formatTexto(raw));
+    const base64 = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+
+      reader.readAsDataURL(file);
+
+      reader.onload = () => {
+        resolve(reader.result.split(",")[1]);
+      };
+
+      reader.onerror = reject;
+    });
+
+    onUpload(title, await formatTexto(raw), base64);
   };
 
   const formatTexto = (payload) => {

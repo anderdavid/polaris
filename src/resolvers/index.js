@@ -145,8 +145,6 @@ resolver.define("createErDiagramPage", async ({ payload }) => {
   return await response.json();
 });
 
-/////////////////
-
 resolver.define("createInfrastructureDiagramPage", async ({ payload }) => {
   const { spaceId, projectKey, infrastructureDiagram } = payload;
   const pageTitle = `Infraestructure Diagram - ${projectKey}`;
@@ -316,6 +314,126 @@ resolver.define("createStateDiagramPage", async ({ payload }) => {
   }
 
   return await response.json();
+});
+
+resolver.define("updateHomepageWithPdf", async ({ payload }) => {
+  const { spaceId, projectKey, fileName, fileBase64 } = payload;
+  const pageTitle = `Brief of project - ${projectKey}`;
+  const safeFileName = fileName || `Documento-${projectKey}.pdf`;
+
+  // 1. Obtener la página principal (homepageId) del espacio
+  const spaceResponse = await api
+    .asApp()
+    .requestConfluence(route`/wiki/api/v2/spaces/${spaceId}`, {
+      headers: { Accept: "application/json" },
+    });
+
+  if (!spaceResponse.ok) {
+    const errorText = await spaceResponse.text();
+    throw new Error(`Error obteniendo el espacio: ${errorText}`);
+  }
+
+  const spaceData = await spaceResponse.json();
+  const homepageId = spaceData.homepageId;
+
+  if (!homepageId) {
+    throw new Error(
+      "El espacio no tiene una página de bienvenida configurada.",
+    );
+  }
+
+  const pageResponse = await api
+    .asApp()
+    .requestConfluence(route`/wiki/api/v2/pages/${homepageId}`, {
+      headers: { Accept: "application/json" },
+    });
+
+  if (!pageResponse.ok) {
+    const errorText = await pageResponse.text();
+    throw new Error(`Error obteniendo la página principal: ${errorText}`);
+  }
+
+  const pageData = await pageResponse.json();
+  const currentVersion = pageData.version?.number || 1;
+
+  const storageBody = `
+    <p>Document of the project <strong>${projectKey}</strong>:</p>
+    <p>
+      <ac:structured-macro ac:name="view-file">
+        <ac:parameter ac:name="name">
+          <ri:attachment ri:filename="${safeFileName}" />
+        </ac:parameter>
+        <ac:parameter ac:name="height">750</ac:parameter>
+      </ac:structured-macro>
+    </p>
+    <p>
+      <ac:link>
+        <ri:attachment ri:filename="${safeFileName}" />
+        <ac:plain-text-link-body><![CDATA[📥 download file (${safeFileName})]]></ac:plain-text-link-body>
+      </ac:link>
+    </p>
+  `;
+
+  const updatePageResponse = await api
+    .asApp()
+    .requestConfluence(route`/wiki/api/v2/pages/${homepageId}`, {
+      method: "PUT",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        id: homepageId,
+        status: "current",
+        title: pageTitle,
+        body: {
+          representation: "storage",
+          value: storageBody,
+        },
+        version: {
+          number: currentVersion + 1,
+          message: "Página inicial configurada con el PDF del proyecto",
+        },
+      }),
+    });
+
+  if (!updatePageResponse.ok) {
+    const updateError = await updatePageResponse.text();
+    throw new Error(`Error actualizando la página principal: ${updateError}`);
+  }
+
+  const fileBuffer = Buffer.from(fileBase64, "base64");
+  const fileBlob = new Blob([fileBuffer], { type: "application/pdf" });
+
+  const formData = new FormData();
+  formData.append("file", fileBlob, safeFileName);
+  formData.append("minorEdit", "true");
+  formData.append("comment", "PDF subido automáticamente");
+
+  const uploadAttachmentResponse = await api
+    .asApp()
+    .requestConfluence(
+      route`/wiki/rest/api/content/${homepageId}/child/attachment`,
+      {
+        method: "POST",
+        headers: {
+          "X-Atlassian-Token": "nocheck",
+        },
+        body: formData,
+      },
+    );
+
+  if (!uploadAttachmentResponse.ok) {
+    const uploadError = await uploadAttachmentResponse.text();
+    throw new Error(`Error subiendo el archivo adjunto: ${uploadError}`);
+  }
+
+  return {
+    success: true,
+    homepageId: homepageId,
+    pageTitle: pageTitle,
+    attachmentName: safeFileName,
+  };
 });
 
 export const handler = resolver.getDefinitions();
