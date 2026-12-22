@@ -40,7 +40,7 @@ During the development of this application, they faced several challenges from u
 
 - Create initial repositories in bitbucket with migrations and docker files based in diagrams of infrastructure and (ER) entity-relationship
 
-##How deploy
+## How deploy
 
 - You need node and npm installed in your device
 - You need a GEMINI_API_KEY
