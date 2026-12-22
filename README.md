@@ -1,114 +1,93 @@
-# Forge Global app
+## Codegeist 2026 Challenge
 
-This repository holds a Forge app containing a global:ui module set up with the Frame component and resource for your convenience.
+Polaris was built for participe in Codegeist 2026 Challenge by Atlassian’s Teamwork
 
-See [developer.atlassian.com/platform/forge/](https://developer.atlassian.com/platform/forge) for documentation and tutorials explaining Forge.
+https://codegeist2026.devpost.com/?ref_feature=challenge&ref_medium=homepage-recommended-hackathons&_gl=1*1h70s2w*_gcl_au*ODUxNzI3MTAuMTc5Nzk1OTE3Ng..*_ga*MTY1MTY1NzcyMi4xNzk3OTU5MTc2*_ga_0YHJK3Y10M*czE3OTc5NTkxNzYkbzEkZzEkdDE3OTc5NTkyNzEkajI4JGwwJGgw
 
-## Requirements
+## Inspiration
 
-See [Set up Forge](https://developer.atlassian.com/platform/forge/set-up-forge/) for instructions to get set up.
+Indie developers and freelancers developers find various problems when carrying out project, zero design, bad planification, without a product manager and no clear roadmap
 
-## Project Structure
+## What it does
 
-- `src/frontend/index.jsx` - Main UI Kit frontend component
-- `src/resolvers/index.js` - Backend resolver functions
-- `src/frame/` - UI Kit Frame Resource
-  - `src/frame/index.jsx` - Frame entry point
-  - `src/frame/vite.config.js` - Vite configuration for the frame
+Polaris help to developers in de planning of project, with database design, Task planning and identify modules and infrastructure of application
 
-## Development Workflow
+## How we built it
 
-### For UI Kit components (src/frontend/):
-- Modify your app frontend by editing the `src/frontend/index.jsx` file.
-- Use standard Forge UI Kit components and development workflow.
+Polaris used forge (React Js), Jira REST API and Confluence REST API, Rovo and agent Ai (Gemini)
 
-### For custom React frame (src/frame/):
-1. Navigate to the frame directory:
-   ```bash
-   cd src/frame
-   ```
+## Challenges we ran into
 
-2. Install dependencies:
-   ```bash
-   yarn install
-   ```
+During the development of this application, they faced several challenges from using Rovo and AgentAI through Forge; also the construction of Mermaid diagrams.
 
-3. Start the development server:
-   ```bash
-   yarn dev
-   ```
-   This starts a Vite dev server on port 3000 with hot module replacement.
+## Accomplishments that we're proud of
 
-4. In a separate terminal, start the Forge tunnel:
-   ```bash
-   forge tunnel
-   ```
-   This proxies frame requests to your local dev server during development.
+- I like design of UI
+- use of ai agents using for identify tasks and diagrams
+- the app in general
 
-### Building and Deployment
+## What we learned
 
-- Build the frame for production:
-  ```bash
-  cd src/frame
-  yarn build
-  ```
+- AgentAi
+- forge
+- Rovo
+- GlobalUi
+- Jira REST API and Confluence REST API
+- Edit videos
+- Mermaid Diagrams
 
-- Build and deploy your entire app:
-  ```bash
-  forge deploy
-  ```
+## What's next for polaris
 
-- Install your app in an Atlassian site:
-  ```bash
-  forge install
-  ```
+- Create initial repositories in bitbucket with migrations and docker files based in diagrams of infrastructure and (ER) entity-relationship
 
-## Frame Development Notes
+##How deploy
 
-- The frame uses Vite for fast development and building
-- During development (`forge tunnel`), the frame is served from localhost:3000
-- For production (`forge deploy`), the frame is built to `src/frame/build/` and served statically
-- The frame has access to `@forge/bridge` for communication with the host application
+- You need node and npm installed in your device
+- You need a GEMINI_API_KEY
+- You need Attlasian API_tOKEN
 
-## Removing the Frame resource
+1. Set your vars of environment
 
-If you decide to use UI Kit components instead of Frame for your main content, follow these steps:
+export FORGE_EMAIL='andxxxxx.gmail.com'
 
-### 1. Delete the Frame Directory
-```bash
-rm -rf src/frame/
-```
+export FORGE_API_TOKEN=ATTxxxxxxxxxxxxxxxxxxx
 
-### 2. Update the Manifest
-Remove the frame resource from `manifest.yml`:
+export FORGE_USER_VAR_GEMINI_API_KEY=AQ.xxxxxxxxxxxxxx
 
-```yaml
-# Remove this entire resource block:
-# - key: frame
-#   path: src/frame/build
-#   tunnel:
-#     port: 3000
-```
+2. install npm packages
 
-After removal, your `resources` section should look like:
-```yaml
-resources:
-  - key: main
-    path: src/frontend/index.jsx
-  - key: icons
-    path: icons
-```
+npm install
 
-### 3. Update Project Structure Documentation
-After removing the frame, your project structure will be:
-- `src/frontend/index.jsx` - Main UI Kit frontend component
-- `src/resolvers/index.js` - Backend resolver functions
+cd src/frame
 
-### 4. Simplified Development Workflow
-With only UI Kit components, your development workflow becomes:
-1. Modify your app by editing `src/frontend/index.jsx`
-2. Use standard Forge deployment: `forge deploy`
-3. No need for separate frame build steps or dev servers
+npm install
 
-### 5. Clean Up Dependencies (Optional)
-If you're no longer using the frame, you can also remove frame-related dependencies from your project if they were added.
+3. Request a development environment
+
+forge site provision
+
+4. build app
+
+cd src/frame
+
+npm run build
+
+cd ../../
+
+forge deploy
+
+forge install
+
+5. Run app in dev mode
+
+cd src/frame
+
+npm run dev
+
+cd ../../
+
+forge tunnel
+
+## Video Demo
+
+https://youtu.be/x_-kZLZ1ub4
